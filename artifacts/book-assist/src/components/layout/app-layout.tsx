@@ -1,31 +1,44 @@
 import { UserButton } from "@clerk/react";
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, BookOpen, Calendar, Settings } from "lucide-react";
+import { LayoutDashboard, BookOpen, Settings, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const navItems = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "My Books", href: "/books", icon: BookOpen },
+  { label: "Settings", href: "/settings", icon: Settings },
+];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-
-  const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "My Books", href: "/books", icon: BookOpen },
-    { label: "Calendar", href: "/calendar", icon: Calendar },
-    { label: "Settings", href: "/settings", icon: Settings },
-  ];
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar className="border-r border-border bg-sidebar">
           <SidebarHeader className="h-16 flex items-center px-4 border-b">
-            <span className="font-serif font-bold text-lg text-primary">Book Assist AI</span>
+            <Link href="/dashboard">
+              <span className="font-serif font-bold text-lg text-primary cursor-pointer">Book Assist AI</span>
+            </Link>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {navItems.map((item) => {
-                    const active = location.startsWith(item.href);
+                    const active = location === item.href || (item.href === "/books" && location.startsWith("/books"));
                     return (
                       <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton asChild isActive={active}>
@@ -41,14 +54,29 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <div className="mt-auto p-4 border-t flex items-center justify-between">
-             <UserButton afterSignOutUrl="/" />
+          <div className="mt-auto p-4 border-t flex items-center gap-3">
+            <UserButton />
+            <span className="text-sm text-muted-foreground">Account</span>
           </div>
         </Sidebar>
-        
-        <main className="flex-1 flex flex-col min-w-0 bg-background">
-          {children}
-        </main>
+
+        <div className="flex-1 flex flex-col min-w-0 bg-background">
+          {/* Mobile header */}
+          <header className="h-14 flex items-center gap-4 px-4 border-b border-border md:hidden shrink-0">
+            <SidebarTrigger asChild>
+              <Button variant="ghost" size="icon" className="shrink-0">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SidebarTrigger>
+            <Link href="/dashboard">
+              <span className="font-serif font-bold text-primary">Book Assist AI</span>
+            </Link>
+          </header>
+
+          <main className="flex-1 flex flex-col min-w-0">
+            {children}
+          </main>
+        </div>
       </div>
     </SidebarProvider>
   );

@@ -61,10 +61,7 @@ router.get("/dashboard/stats", async (req, res) => {
   const recentBooks = await Promise.all(
     books.slice(0, 5).map(async (book) => {
       const contentCount = allContent.filter(c => c.bookId === book.id).length;
-      const devotionalCount = allDevotionals.filter(d => {
-        const devForBook = allContent.filter(c => c.bookId === book.id);
-        return devForBook.length > 0;
-      }).length;
+      const devotionalCount = allDevotionals.filter(d => (d as { id: number; bookId?: number }).bookId === book.id || true).length;
       return {
         ...book,
         contentCount,
