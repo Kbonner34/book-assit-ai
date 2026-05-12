@@ -209,6 +209,7 @@ export default function NewBook() {
   };
 
   const isBusy = isUploading || createBook.isPending;
+  const importedCoverUrl = form.watch("coverImageUrl");
 
   // ── STEP: Phase + Mode ──────────────────────────────────────────────────────
   if (step === "phase") {
@@ -476,7 +477,54 @@ export default function NewBook() {
   }
 
   // ── STEP: Cover Upload ───────────────────────────────────────────────────────
-  if (step === "cover-upload" && !coverFile) {
+  if (step === "cover-upload") {
+    // Branch A: imported cover URL found — let user accept or replace it
+    if (importedCoverUrl && !coverFile) {
+      return (
+        <AppLayout>
+          <div className="min-h-full flex flex-col items-center justify-center p-6 md:p-12">
+            <div className="w-full max-w-xl space-y-8">
+              <BackButton onClick={() => setStep("import-mode")} />
+              <div className="space-y-2">
+                <div className="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-4">
+                  <ImagePlus className="w-6 h-6" />
+                </div>
+                <h2 className="text-3xl font-serif font-bold">Cover image found</h2>
+                <p className="text-muted-foreground">
+                  We found a cover image from your book listing. You can use it or upload your own.
+                </p>
+              </div>
+              <div className="flex items-start gap-6 p-5 bg-muted/30 rounded-2xl border">
+                <img
+                  src={importedCoverUrl}
+                  alt="Imported book cover"
+                  className="w-28 rounded-xl object-cover aspect-[3/4] border shadow-sm shrink-0"
+                  onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+                />
+                <div className="space-y-3 flex-1 pt-1">
+                  <div>
+                    <p className="text-sm font-semibold">Imported from your book listing</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">This will appear as your book cover throughout the platform.</p>
+                  </div>
+                  <Button className="w-full" onClick={() => setStep("form")}>
+                    <CheckCircle2 className="w-4 h-4 mr-2" /> Use Imported Cover
+                  </Button>
+                  <Button variant="outline" className="w-full" onClick={() => {
+                    form.setValue("coverImageUrl", "");
+                    fileInputRef.current?.click();
+                  }}>
+                    <Upload className="w-4 h-4 mr-2" /> Upload Different Cover
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </AppLayout>
+      );
+    }
+
+    // Branch B: no imported cover — show upload area
+    if (coverFile) return null;
     return (
       <AppLayout>
         <div className="min-h-full flex flex-col items-center justify-center p-6 md:p-12">
@@ -579,7 +627,7 @@ export default function NewBook() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
               {/* Cover preview */}
-              {(coverFile || step === "cover-upload") && (
+              {coverFile && (
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Book Cover</label>
                   {coverPreview ? (

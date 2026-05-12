@@ -39,8 +39,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, ExternalLink, Mic2, CheckCircle2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Pencil, ExternalLink, Mic2, CheckCircle2, Upload, X, ImagePlus, Loader2 } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 const BRAND_VOICE_PRESETS = [
@@ -80,6 +80,10 @@ export default function BookOverview() {
   const [editOpen, setEditOpen] = useState(false);
   const [brandVoice, setBrandVoice] = useState<string>("");
   const [brandVoiceCustomInstructions, setBrandVoiceCustomInstructions] = useState<string>("");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string>("");
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const coverFileRef = useRef<HTMLInputElement>(null);
   const [voiceSaved, setVoiceSaved] = useState(false);
 
   const { data: book } = useGetBook(bookId, {
@@ -93,6 +97,29 @@ export default function BookOverview() {
   }, [book?.brandVoice, book?.brandVoiceCustomInstructions]);
 
   const updateBook = useUpdateBook();
+
+  const handleCoverFile = useCallback((file: File) => {
+    if (!file.type.startsWith("image/")) { toast.error("Please select an image file."); return; }
+    setCoverFile(file);
+    setCoverPreview(URL.createObjectURL(file));
+  }, []);
+
+  const uploadCoverImage = async (file: File): Promise<string | null> => {
+    try {
+      const metaRes = await fetch("/api/storage/uploads/request-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
+      });
+      if (!metaRes.ok) return null;
+      const meta = await metaRes.json() as Record<string, unknown>;
+      const uploadUrl = (meta.url ?? meta.uploadURL) as string | undefined;
+      const objectPath = (meta.key ?? meta.objectPath) as string | undefined;
+      if (uploadUrl) await fetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
+      if (objectPath) return `/api/storage/objects/${(objectPath as string).replace(/^\/objects\//, "")}`;
+      return null;
+    } catch { return null; }
+  };
 
   const form = useForm<EditFormValues>({
     resolver: zodResolver(editSchema),
@@ -108,19 +135,34 @@ export default function BookOverview() {
       : undefined,
   });
 
-  const onSubmit = (values: EditFormValues) => {
-    const clean = Object.fromEntries(
-      Object.entries(values).map(([k, v]) => [k, v === "" ? undefined : v])
-    ) as EditFormValues;
-    updateBook.mutate({ id: bookId, data: clean }, {
-      onSuccess: () => {
-        toast.success("Book updated successfully");
-        queryClient.invalidateQueries({ queryKey: getGetBookQueryKey(bookId) });
-        queryClient.invalidateQueries({ queryKey: getListBooksQueryKey() });
-        setEditOpen(false);
-      },
-      onError: () => toast.error("Failed to update book"),
-    });
+  const watchedCoverUrl = form.watch("coverImageUrl");
+
+  const onSubmit = async (values: EditFormValues) => {
+    setIsUploadingCover(true);
+    try {
+      let finalCoverUrl = values.coverImageUrl || "";
+      if (coverFile) {
+        const uploaded = await uploadCoverImage(coverFile);
+        if (uploaded) finalCoverUrl = uploaded;
+        else toast.error("Cover upload failed — book saved without the new cover.");
+      }
+      const clean = Object.fromEntries(
+        Object.entries({ ...values, coverImageUrl: finalCoverUrl || undefined }).map(([k, v]) => [k, v === "" ? undefined : v])
+      ) as EditFormValues;
+      updateBook.mutate({ id: bookId, data: clean }, {
+        onSuccess: () => {
+          toast.success("Book updated successfully");
+          setCoverFile(null);
+          setCoverPreview("");
+          queryClient.invalidateQueries({ queryKey: getGetBookQueryKey(bookId) });
+          queryClient.invalidateQueries({ queryKey: getListBooksQueryKey() });
+          setEditOpen(false);
+        },
+        onError: () => toast.error("Failed to update book"),
+      });
+    } finally {
+      setIsUploadingCover(false);
+    }
   };
 
   const saveVoice = () => {
@@ -220,12 +262,65 @@ export default function BookOverview() {
                   <FormField control={form.control} name="amazonLink" render={({ field }) => (
                     <FormItem><FormLabel>Purchase Link</FormLabel><FormControl><Input placeholder="https://amazon.com/dp/..." {...field} /></FormControl></FormItem>
                   )} />
-                  <FormField control={form.control} name="coverImageUrl" render={({ field }) => (
-                    <FormItem><FormLabel>Cover Image URL</FormLabel><FormControl><Input placeholder="https://..." {...field} /></FormControl></FormItem>
-                  )} />
+                  {/* Book Cover — smart upload/preview field */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Book Cover</label>
+                    {coverPreview ? (
+                      /* Just-uploaded file — show preview with remove option */
+                      <div className="flex items-start gap-4 p-3 bg-muted/30 rounded-xl border">
+                        <img src={coverPreview} alt="New cover" className="w-20 rounded-lg object-cover aspect-[3/4] border shadow-sm shrink-0" />
+                        <div className="space-y-2 pt-1 flex-1">
+                          <p className="text-sm font-medium text-green-700">New cover ready to save</p>
+                          <p className="text-xs text-muted-foreground truncate">{coverFile?.name}</p>
+                          <Button type="button" size="sm" variant="outline" onClick={() => { setCoverFile(null); setCoverPreview(""); }}>
+                            <X className="w-3 h-3 mr-1.5" /> Remove
+                          </Button>
+                        </div>
+                      </div>
+                    ) : watchedCoverUrl ? (
+                      /* Existing cover URL (imported or previously uploaded) */
+                      <div className="flex items-start gap-4 p-3 bg-muted/30 rounded-xl border">
+                        <img
+                          src={watchedCoverUrl}
+                          alt="Book cover"
+                          className="w-20 rounded-lg object-cover aspect-[3/4] border shadow-sm shrink-0"
+                          onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
+                        />
+                        <div className="space-y-2 pt-1 flex-1">
+                          <p className="text-sm font-medium">Imported cover image</p>
+                          <Button type="button" size="sm" variant="outline" className="w-full" onClick={() => coverFileRef.current?.click()}>
+                            <Upload className="w-3 h-3 mr-1.5" /> Upload Different Cover
+                          </Button>
+                          <Button type="button" size="sm" variant="ghost" className="w-full text-muted-foreground" onClick={() => form.setValue("coverImageUrl", "")}>
+                            <X className="w-3 h-3 mr-1.5" /> Remove Cover
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      /* No cover — show upload area */
+                      <div
+                        className="border-2 border-dashed rounded-xl p-6 text-center cursor-pointer hover:bg-muted/30 hover:border-primary/50 transition-colors"
+                        onClick={() => coverFileRef.current?.click()}
+                      >
+                        <ImagePlus className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
+                        <p className="text-sm font-medium">Upload Cover Image</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">JPG, PNG, WebP — from phone, tablet, or desktop</p>
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      ref={coverFileRef}
+                      onChange={e => { const f = e.target.files?.[0]; if (f) handleCoverFile(f); }}
+                    />
+                  </div>
+
                   <div className="flex justify-end gap-3 pt-2">
                     <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
-                    <Button type="submit" disabled={updateBook.isPending}>{updateBook.isPending ? "Saving..." : "Save Changes"}</Button>
+                    <Button type="submit" disabled={updateBook.isPending || isUploadingCover}>
+                      {isUploadingCover ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Uploading cover…</> : updateBook.isPending ? "Saving..." : "Save Changes"}
+                    </Button>
                   </div>
                 </form>
               </Form>

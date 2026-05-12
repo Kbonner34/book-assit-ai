@@ -1,0 +1,305 @@
+We are now entering Phase 2: Strategic Content Intelligence + Voice System.
+
+IMPORTANT:
+Do NOT remove or break any existing generators, exports, scoring systems, repurposing systems, or bookstore import functionality.
+
+Build all additions incrementally and safely.
+
+---
+
+# PHASE 2 — STRATEGIC CONTENT ENGINE
+
+## Goal
+
+Transform the app from:
+“AI content generator”
+
+into:
+
+“AI author marketing operating system.”
+
+The system should now intelligently balance, diversify, and personalize generated content instead of only generating random posts.
+
+---
+
+# FEATURE 1 — CONTENT STRATEGY ENGINE
+
+Create a strategy layer that understands content PURPOSE.
+
+Every generated content piece must now belong to a strategy category.
+
+---
+
+## Add Strategy Categories
+
+Create these categories:
+
+- Awareness
+- Authority
+- Teaching
+- Storytelling
+- Engagement
+- Reader Reflection
+- Emotional Connection
+- Conversion / CTA
+- Evergreen Promotion
+- Launch Announcement
+- Community Building
+- Testimony / Transformation
+
+Each content piece should store:
+- category
+- platform
+- tone
+- generated_at
+- approval status
+
+---
+
+## Smart Distribution System
+
+When generating multiple pieces:
+DO NOT randomly generate.
+
+Balance content intelligently.
+
+Example output mix:
+- 20% teaching
+- 15% storytelling
+- 15% emotional connection
+- 10% authority
+- 10% engagement
+- 10% reflection
+- 10% evergreen
+- 10% CTA/conversion
+
+Avoid repeating the same category too frequently.
+
+---
+
+## Content Gap Detection
+
+Analyze the existing content library.
+
+Detect:
+- overused categories
+- missing categories
+- repetitive CTAs
+- repetitive hooks
+- repetitive emotional angles
+
+Show recommendations like:
+
+“You have generated 18 promotional posts but only 2 storytelling posts.”
+
+“You have not generated engagement content in 14 days.”
+
+---
+
+# FEATURE 2 — VOICE LOCK SYSTEM
+
+## Goal
+
+Allow the app to learn an author’s natural writing voice.
+
+---
+
+## Add Voice Profiles
+
+Create voice profile system with:
+- name
+- description
+- tone markers
+- sentence cadence
+- emotional style
+- preferred CTA style
+- vocabulary preferences
+- scripture usage style
+- formatting preferences
+
+---
+
+## Voice Training Inputs
+
+Allow users to train voice profiles using:
+- pasted writing
+- uploaded documents
+- blog posts
+- sermons
+- captions
+- newsletters
+- manuscript excerpts
+
+---
+
+## Voice Analysis Engine
+
+Analyze uploaded writing and detect:
+- sentence length patterns
+- emotional tone
+- pacing
+- rhetorical style
+- directness
+- storytelling tendencies
+- teaching density
+- scripture frequency
+- hook style
+
+Generate a “Voice DNA Summary.”
+
+---
+
+## Voice Lock Generation
+
+When a voice profile is selected:
+ALL generated content should adapt to that style.
+
+This includes:
+- blogs
+- devotionals
+- captions
+- scripts
+- newsletters
+- carousels
+- quotes
+
+---
+
+# FEATURE 3 — ADVANCED REPURPOSING ENGINE
+
+Current repurposing is good.
+Now make it intelligent.
+
+---
+
+## Add Repurpose Modes
+
+- Short-form social
+- Email newsletter
+- Sermon/devotional
+- Blog article
+- Carousel
+- YouTube script
+- Podcast talking points
+- Reader discussion guide
+
+---
+
+## Context-Aware Repurposing
+
+The system should adapt tone/structure by platform.
+
+Example:
+
+TikTok:
+- shorter
+- emotional
+- faster hook
+
+LinkedIn:
+- authority
+- cleaner formatting
+- professional insight
+
+Devotional:
+- reflection
+- scripture
+- spiritual application
+
+---
+
+# FEATURE 4 — CONTENT PERFORMANCE MEMORY
+
+Create a lightweight memory engine.
+
+Track:
+- most used hooks
+- most used CTA styles
+- strongest emotional categories
+- most generated platforms
+- keyword frequency
+
+Use this to:
+- reduce repetition
+- diversify generations
+- improve recommendations
+
+---
+
+# FEATURE 5 — SMART QUALITY SCORING V2
+
+Current scoring is useful.
+Upgrade it.
+
+---
+
+## Add New Scoring Dimensions
+
+- Originality
+- Emotional Depth
+- Audience Resonance
+- Narrative Flow
+- Authenticity
+- Human Sounding
+- Repetition Risk
+- Platform Fit
+
+---
+
+## AI Revision Suggestions
+
+Instead of:
+“Add scripture”
+
+Give specific revisions like:
+- “Opening lacks emotional tension.”
+- “CTA appears too early.”
+- “Hook is informative but not curiosity-driven.”
+- “Section 2 repeats ideas from section 1.”
+- “Emotional progression weak in final paragraph.”
+
+---
+
+# FEATURE 6 — CONTENT CALENDAR FOUNDATION
+
+Create optional scheduling metadata.
+
+Each content piece can now store:
+- publish date
+- campaign stage
+- platform
+- status
+- scheduled flag
+
+DO NOT integrate posting APIs yet.
+
+Just build:
+- schema
+- calendar UI foundation
+- scheduling fields
+
+---
+
+# IMPORTANT OUTPUT REQUIREMENTS
+
+All generated content must:
+- avoid robotic AI phrasing
+- avoid placeholder text
+- avoid repeating raw blurbs
+- synthesize insights naturally
+- preserve emotional flow
+- preserve platform-specific structure
+- feel authored by a human
+
+---
+
+# SAFETY REQUIREMENT
+
+Before modifying:
+- create checkpoint
+- preserve existing working generators
+- preserve export functionality
+- preserve mobile compatibility
+- preserve bookstore import system
+
+Build incrementally and test after each major subsystem.

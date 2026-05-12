@@ -1,0 +1,408 @@
+We are now entering PHASE 3 — VOICE LOCK + MANUSCRIPT INTELLIGENCE.
+
+IMPORTANT:
+Do NOT break or remove:
+- existing generators
+- bookstore import
+- export tools
+- scoring systems
+- repurposing engine
+- mobile compatibility
+- content memory systems
+- strategic content engine
+
+All additions must be incremental and tested safely.
+
+Create checkpoint before modifications.
+
+---
+
+# PHASE 3 GOAL
+
+Transform the app from:
+“content generator”
+
+into:
+
+“AI-powered author voice + manuscript marketing engine.”
+
+The system should now:
+- learn how the author naturally writes
+- extract intelligence from manuscripts
+- generate content that feels authored
+- build strategic campaigns automatically
+
+---
+
+# FEATURE 1 — VOICE LOCK SYSTEM
+
+## Goal
+
+Allow users to train the AI on THEIR writing voice.
+
+The app should learn:
+- cadence
+- emotional tone
+- sentence rhythm
+- conviction style
+- storytelling structure
+- CTA behavior
+- scripture usage
+- vocabulary patterns
+
+Then use that voice consistently across all generated content.
+
+---
+
+# VOICE PROFILE SYSTEM
+
+Create Voice Profiles.
+
+Each profile stores:
+
+- profile name
+- description
+- tone markers
+- sentence style
+- emotional style
+- pacing style
+- storytelling density
+- teaching density
+- scripture frequency
+- preferred CTA style
+- formatting preferences
+- vocabulary preferences
+- words to avoid
+- hook tendencies
+- audience style
+
+---
+
+# VOICE TRAINING INPUTS
+
+Allow users to train voice using:
+
+- pasted writing
+- uploaded TXT
+- uploaded DOCX
+- uploaded PDF
+- captions
+- blogs
+- newsletters
+- sermon notes
+- devotional excerpts
+- manuscript excerpts
+
+---
+
+# VOICE ANALYSIS ENGINE
+
+Build a voice analysis layer.
+
+Analyze:
+- average sentence length
+- paragraph structure
+- transition patterns
+- emotional tone
+- directness
+- rhetorical questions
+- conviction language
+- storytelling usage
+- vulnerability patterns
+- teaching cadence
+- scripture integration
+- CTA frequency
+- emotional pacing
+
+Generate:
+# “Voice DNA Summary”
+
+Example:
+
+- Bold & direct
+- Uses short conviction statements
+- Emotion before teaching
+- Scripture integrated naturally
+- Minimal emojis
+- Uses contrast-driven hooks
+- Reflective endings
+- Conversational teaching tone
+
+---
+
+# VOICE LOCK GENERATION
+
+When a Voice Profile is selected:
+
+ALL generated content must adapt to that voice.
+
+Applies to:
+- captions
+- blogs
+- devotionals
+- newsletters
+- scripts
+- carousels
+- quotes
+- reflections
+- teaching posts
+
+---
+
+# FEATURE 2 — MANUSCRIPT INTELLIGENCE ENGINE
+
+## Goal
+
+Allow users to upload a manuscript and automatically extract marketing/content intelligence.
+
+---
+
+# MANUSCRIPT INPUTS
+
+Support:
+- PDF
+- DOCX
+- TXT
+
+Large uploads must process safely without UI freezing.
+
+---
+
+# MANUSCRIPT ANALYSIS
+
+Extract:
+- chapter titles
+- recurring themes
+- emotional patterns
+- strongest quotes
+- transformational moments
+- audience pain points
+- recurring teachings
+- recurring scriptures
+- conviction statements
+- identity statements
+- emotional arcs
+- framework language
+- teachable moments
+- storytelling moments
+- repeated ideas
+- practical applications
+
+---
+
+# MANUSCRIPT INSIGHTS DASHBOARD
+
+Create dashboard cards:
+
+- Core Themes
+- Audience Struggles
+- Strongest Quotes
+- Emotional Themes
+- Transformation Themes
+- Teaching Angles
+- Most Reusable Sections
+- SEO Keyword Opportunities
+
+---
+
+# AUTO CONTENT EXTRACTION
+
+Allow manuscript to auto-generate:
+
+- caption ideas
+- blogs
+- devotionals
+- teaching threads
+- quote graphics
+- newsletters
+- TikTok hooks
+- carousel concepts
+- discussion prompts
+- reader reflections
+- evergreen campaigns
+
+---
+
+# FEATURE 3 — 90-DAY CAMPAIGN GENERATOR
+
+## Goal
+
+Generate a full strategic campaign from manuscript intelligence.
+
+---
+
+# CAMPAIGN GENERATOR
+
+User selects:
+- launch mode
+- evergreen mode
+- faith-based mode
+- general author mode
+- platforms
+- posting frequency
+
+Then generate:
+
+- 90-day content calendar
+- balanced content categories
+- platform-specific outputs
+- emotional pacing
+- CTA pacing
+- nurture content
+- engagement content
+- authority content
+- storytelling balance
+
+---
+
+# CAMPAIGN OUTPUTS
+
+Generate:
+- captions
+- blog schedule
+- newsletter schedule
+- devotional schedule
+- video scripts
+- carousel outlines
+- quote graphics
+- launch sequence
+- evergreen sequence
+
+---
+
+# FEATURE 4 — SMART “IMPROVE” ENGINE V2
+
+Current Improve button is too generic.
+
+Make it intelligent and conversational.
+
+---
+
+# IMPROVE OPTIONS
+
+## Emotional
+- More emotional
+- More bold
+- More masculine
+- More hopeful
+- More vulnerable
+- More confrontational
+
+## Structure
+- Better hook
+- Stronger CTA
+- Shorter version
+- Longer version
+- More storytelling
+- Better pacing
+- Better transitions
+
+## Platform
+- Better for TikTok
+- Better for Threads
+- Better for Instagram
+- Better for LinkedIn
+- Better for Facebook
+- Better for YouTube Shorts
+
+## Faith
+- Add scripture
+- More devotional
+- More practical application
+- More teaching
+- Less preachy
+- More spiritually reflective
+
+---
+
+# FEATURE 5 — CONTENT MEMORY EXPANSION
+
+Expand existing memory engine.
+
+Track:
+- repeated hooks
+- repeated openings
+- repeated scriptures
+- repeated CTA patterns
+- repeated emotional angles
+- repeated story structures
+- repeated frameworks
+
+Use this to actively diversify future generations.
+
+---
+
+# FEATURE 6 — ADVANCED EXPORT SYSTEM
+
+Expand export tools.
+
+Add:
+- DOCX export
+- PDF export
+- Markdown export
+- Campaign ZIP export
+- “Export 90-Day Campaign”
+
+Support:
+- mobile devices
+- tablets
+- desktop
+
+Downloads must work reliably on iOS.
+
+---
+
+# FEATURE 7 — CONTENT CALENDAR V1
+
+Build calendar structure only.
+DO NOT integrate posting APIs yet.
+
+Each content piece stores:
+- publish date
+- status
+- platform
+- category
+- campaign stage
+- scheduled flag
+- approval state
+
+---
+
+# CALENDAR VIEWS
+
+Create:
+- Calendar View
+- Draft Queue
+- Scheduled Queue
+- Published Queue
+- Pipeline View
+
+---
+
+# WRITING QUALITY REQUIREMENTS
+
+All outputs must:
+- sound human
+- avoid robotic AI phrasing
+- avoid placeholder text
+- avoid repetitive openings
+- avoid repetitive CTA patterns
+- synthesize insights naturally
+- preserve emotional progression
+- preserve platform-native structure
+- maintain voice consistency
+
+---
+
+# SAFETY REQUIREMENTS
+
+Before major changes:
+- create checkpoint
+- preserve existing generators
+- preserve bookstore import
+- preserve exports
+- preserve mobile compatibility
+- preserve content library
+- preserve scoring systems
+
+Build incrementally and test after each subsystem.
