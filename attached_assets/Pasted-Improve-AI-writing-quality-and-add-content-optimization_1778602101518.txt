@@ -1,0 +1,141 @@
+Improve AI writing quality and add content optimization tools.
+
+Do not redesign the whole app.
+Do not remove existing functionality.
+Focus on improving content quality, rewriting tools, scoring, and user control.
+
+1. Improve AI writing quality
+
+Generated content should sound:
+- human
+- specific
+- emotionally engaging
+- audience-aware
+- platform-specific
+- natural
+- non-generic
+- non-repetitive
+
+Avoid robotic phrases like:
+- “I am pleased to announce”
+- “Now available”
+- “In today’s fast-paced world”
+- “Unlock your potential”
+- “This book is a must-read”
+
+Generated content should use:
+- stronger hooks
+- better storytelling
+- clearer emotional tension
+- stronger CTAs
+- book-specific language
+- manuscript-specific themes
+- audience-specific pain points
+- transformation-based messaging
+
+2. Add content improvement buttons
+
+Every generated content card should have an “Improve” menu with options:
+
+- Make shorter
+- Make longer
+- Make more emotional
+- Make more bold
+- Make more professional
+- Make more inspirational
+- Make more devotional
+- Make more viral/social
+- Rewrite the hook
+- Strengthen CTA
+- Add storytelling
+- Add scripture if Faith-Based mode is on
+- Remove scripture
+- Make it sound less AI-generated
+
+Each improvement should update the content while preserving:
+- platform
+- content type
+- book context
+- campaign phase
+- brand voice
+
+3. Add content scoring
+
+Each generated post, blog, devotional, and email should have a content quality score from 1–100.
+
+Score categories:
+- Hook Strength
+- Emotional Impact
+- Clarity
+- Audience Fit
+- CTA Strength
+- Shareability
+- SEO Strength for blogs
+- Faith Alignment for faith-based content
+
+Show a short explanation:
+- what is working
+- what could be improved
+- suggested next action
+
+4. Add “Optimize This” button
+
+Every content card should include:
+- Optimize This
+
+When clicked, the app should:
+- improve the weak scoring areas
+- rewrite the content
+- keep the user’s brand voice
+- keep the book message
+- keep the target platform
+- keep the campaign goal
+
+5. Improve platform-specific writing
+
+Instagram:
+- stronger visual captions
+- emotional hooks
+- shorter paragraphs
+- hashtags
+
+Threads/X:
+- punchy, direct, conversation-starting posts
+
+Facebook:
+- warmer, more personal, community-driven captions
+
+LinkedIn:
+- professional, authority-building, thought-leadership style
+
+TikTok/Reels/Shorts:
+- hook, scene idea, voiceover, caption, CTA
+
+Pinterest:
+- SEO-friendly pin title and description
+
+Blogs:
+- SEO title
+- meta description
+- intro hook
+- subheadings
+- reader takeaway
+- book tie-in
+- CTA
+
+6. Add rewrite history
+
+When content is improved, keep a simple version history:
+- Original
+- Rewrite 1
+- Rewrite 2
+- Optimized Version
+
+Allow user to restore a previous version.
+
+7. Most important
+
+The app should feel like a professional writing assistant for authors, not a generic AI content generator.
+
+The goal:
+Help authors create content that sounds real, compelling, strategic, and aligned with their book.

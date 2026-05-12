@@ -297,6 +297,9 @@ export const ListContentResponseItem = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -362,6 +365,9 @@ export const GenerateContentResponseItem = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -398,6 +404,9 @@ export const UpdateContentResponse = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -430,6 +439,9 @@ export const ApproveContentResponse = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -455,6 +467,101 @@ export const MarkContentPublishedResponse = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Apply an improvement to a content item
+ */
+export const ImproveContentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ImproveContentBody = zod.object({
+  improvementType: zod.string(),
+});
+
+export const ImproveContentResponse = zod.object({
+  id: zod.number(),
+  bookId: zod.number(),
+  contentType: zod.string(),
+  platform: zod.string(),
+  content: zod.string(),
+  hashtags: zod.string().nullish(),
+  callToAction: zod.string().nullish(),
+  score: zod.number().nullish(),
+  isApproved: zod.boolean(),
+  isPublished: zod.boolean(),
+  scheduledDate: zod.string().nullish(),
+  recommendedFormat: zod.string().nullish(),
+  calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Auto-optimize a content item based on its score
+ */
+export const OptimizeContentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const OptimizeContentResponse = zod.object({
+  id: zod.number(),
+  bookId: zod.number(),
+  contentType: zod.string(),
+  platform: zod.string(),
+  content: zod.string(),
+  hashtags: zod.string().nullish(),
+  callToAction: zod.string().nullish(),
+  score: zod.number().nullish(),
+  isApproved: zod.boolean(),
+  isPublished: zod.boolean(),
+  scheduledDate: zod.string().nullish(),
+  recommendedFormat: zod.string().nullish(),
+  calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Restore a previous version of a content item
+ */
+export const RestoreContentVersionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RestoreContentVersionBody = zod.object({
+  versionIndex: zod.number(),
+});
+
+export const RestoreContentVersionResponse = zod.object({
+  id: zod.number(),
+  bookId: zod.number(),
+  contentType: zod.string(),
+  platform: zod.string(),
+  content: zod.string(),
+  hashtags: zod.string().nullish(),
+  callToAction: zod.string().nullish(),
+  score: zod.number().nullish(),
+  isApproved: zod.boolean(),
+  isPublished: zod.boolean(),
+  scheduledDate: zod.string().nullish(),
+  recommendedFormat: zod.string().nullish(),
+  calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -480,6 +587,9 @@ export const RepurposeContentResponseItem = zod.object({
   scheduledDate: zod.string().nullish(),
   recommendedFormat: zod.string().nullish(),
   calendarDate: zod.string().nullish(),
+  scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+  scoreExplanation: zod.string().nullish(),
+  rewriteHistory: zod.array(zod.record(zod.string(), zod.unknown())).nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -697,6 +807,11 @@ export const GetContentCalendarResponseItem = zod.object({
       scheduledDate: zod.string().nullish(),
       recommendedFormat: zod.string().nullish(),
       calendarDate: zod.string().nullish(),
+      scoreBreakdown: zod.record(zod.string(), zod.unknown()).nullish(),
+      scoreExplanation: zod.string().nullish(),
+      rewriteHistory: zod
+        .array(zod.record(zod.string(), zod.unknown()))
+        .nullish(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
     }),

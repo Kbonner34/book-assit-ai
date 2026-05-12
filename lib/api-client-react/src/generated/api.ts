@@ -23,8 +23,10 @@ import type {
   BookUpdate,
   CalendarDay,
   ContentGenerationRequest,
+  ContentImproveRequest,
   ContentItem,
   ContentMemory,
+  ContentRestoreRequest,
   ContentUpdate,
   DashboardStats,
   Devotional,
@@ -1382,6 +1384,264 @@ export const useMarkContentPublished = <
   TContext
 > => {
   return useMutation(getMarkContentPublishedMutationOptions(options));
+};
+
+/**
+ * @summary Apply an improvement to a content item
+ */
+export const getImproveContentUrl = (id: number) => {
+  return `/api/content/${id}/improve`;
+};
+
+export const improveContent = async (
+  id: number,
+  contentImproveRequest: ContentImproveRequest,
+  options?: RequestInit,
+): Promise<ContentItem> => {
+  return customFetch<ContentItem>(getImproveContentUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(contentImproveRequest),
+  });
+};
+
+export const getImproveContentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof improveContent>>,
+    TError,
+    { id: number; data: BodyType<ContentImproveRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof improveContent>>,
+  TError,
+  { id: number; data: BodyType<ContentImproveRequest> },
+  TContext
+> => {
+  const mutationKey = ["improveContent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof improveContent>>,
+    { id: number; data: BodyType<ContentImproveRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return improveContent(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImproveContentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof improveContent>>
+>;
+export type ImproveContentMutationBody = BodyType<ContentImproveRequest>;
+export type ImproveContentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Apply an improvement to a content item
+ */
+export const useImproveContent = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof improveContent>>,
+    TError,
+    { id: number; data: BodyType<ContentImproveRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof improveContent>>,
+  TError,
+  { id: number; data: BodyType<ContentImproveRequest> },
+  TContext
+> => {
+  return useMutation(getImproveContentMutationOptions(options));
+};
+
+/**
+ * @summary Auto-optimize a content item based on its score
+ */
+export const getOptimizeContentUrl = (id: number) => {
+  return `/api/content/${id}/optimize`;
+};
+
+export const optimizeContent = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ContentItem> => {
+  return customFetch<ContentItem>(getOptimizeContentUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getOptimizeContentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof optimizeContent>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof optimizeContent>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["optimizeContent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof optimizeContent>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return optimizeContent(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OptimizeContentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof optimizeContent>>
+>;
+
+export type OptimizeContentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Auto-optimize a content item based on its score
+ */
+export const useOptimizeContent = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof optimizeContent>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof optimizeContent>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getOptimizeContentMutationOptions(options));
+};
+
+/**
+ * @summary Restore a previous version of a content item
+ */
+export const getRestoreContentVersionUrl = (id: number) => {
+  return `/api/content/${id}/restore`;
+};
+
+export const restoreContentVersion = async (
+  id: number,
+  contentRestoreRequest: ContentRestoreRequest,
+  options?: RequestInit,
+): Promise<ContentItem> => {
+  return customFetch<ContentItem>(getRestoreContentVersionUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(contentRestoreRequest),
+  });
+};
+
+export const getRestoreContentVersionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreContentVersion>>,
+    TError,
+    { id: number; data: BodyType<ContentRestoreRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreContentVersion>>,
+  TError,
+  { id: number; data: BodyType<ContentRestoreRequest> },
+  TContext
+> => {
+  const mutationKey = ["restoreContentVersion"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreContentVersion>>,
+    { id: number; data: BodyType<ContentRestoreRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return restoreContentVersion(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreContentVersionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreContentVersion>>
+>;
+export type RestoreContentVersionMutationBody = BodyType<ContentRestoreRequest>;
+export type RestoreContentVersionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Restore a previous version of a content item
+ */
+export const useRestoreContentVersion = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreContentVersion>>,
+    TError,
+    { id: number; data: BodyType<ContentRestoreRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof restoreContentVersion>>,
+  TError,
+  { id: number; data: BodyType<ContentRestoreRequest> },
+  TContext
+> => {
+  return useMutation(getRestoreContentVersionMutationOptions(options));
 };
 
 /**

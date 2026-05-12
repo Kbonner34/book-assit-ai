@@ -335,6 +335,75 @@ paths:
               schema:
                 $ref: "#/components/schemas/ContentItem"
 
+  /content/{id}/improve:
+    post:
+      operationId: improveContent
+      tags: [content]
+      summary: Apply an improvement to a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentImproveRequest"
+      responses:
+        "200":
+          description: Improved content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/optimize:
+    post:
+      operationId: optimizeContent
+      tags: [content]
+      summary: Auto-optimize a content item based on its score
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Optimized content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/restore:
+    post:
+      operationId: restoreContentVersion
+      tags: [content]
+      summary: Restore a previous version of a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentRestoreRequest"
+      responses:
+        "200":
+          description: Restored content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
   /content/{id}/repurpose:
     post:
       operationId: repurposeContent
@@ -832,6 +901,18 @@ components:
           type: ["string", "null"]
         calendarDate:
           type: ["string", "null"]
+        scoreBreakdown:
+          nullable: true
+          type: object
+          additionalProperties: true
+        scoreExplanation:
+          type: ["string", "null"]
+        rewriteHistory:
+          nullable: true
+          type: array
+          items:
+            type: object
+            additionalProperties: true
         createdAt:
           type: string
         updatedAt:
@@ -897,6 +978,22 @@ components:
         - recentHooks
         - recentTopics
         - usedCtAs
+
+    ContentImproveRequest:
+      type: object
+      properties:
+        improvementType:
+          type: string
+      required:
+        - improvementType
+
+    ContentRestoreRequest:
+      type: object
+      properties:
+        versionIndex:
+          type: integer
+      required:
+        - versionIndex
 
     ContentGenerationRequest:
       type: object

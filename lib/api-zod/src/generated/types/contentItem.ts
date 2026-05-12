@@ -5,6 +5,8 @@
  * Book Assist AI API
  * OpenAPI spec version: 0.1.0
  */
+import type { ContentItemRewriteHistoryItem } from "./contentItemRewriteHistoryItem";
+import type { ContentItemScoreBreakdown } from "./contentItemScoreBreakdown";
 
 export interface ContentItem {
   id: number;
@@ -26,6 +28,10 @@ export interface ContentItem {
   recommendedFormat?: string | null;
   /** @nullable */
   calendarDate?: string | null;
+  scoreBreakdown?: ContentItemScoreBreakdown;
+  /** @nullable */
+  scoreExplanation?: string | null;
+  rewriteHistory?: ContentItemRewriteHistoryItem[] | null;
   createdAt: string;
   updatedAt: string;
 }

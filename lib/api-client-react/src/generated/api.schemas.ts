@@ -185,6 +185,10 @@ export interface ManuscriptAnalysis {
   updatedAt: string;
 }
 
+export type ContentItemScoreBreakdown = { [key: string]: unknown } | null;
+
+export type ContentItemRewriteHistoryItem = { [key: string]: unknown };
+
 export interface ContentItem {
   id: number;
   bookId: number;
@@ -205,6 +209,10 @@ export interface ContentItem {
   recommendedFormat?: string | null;
   /** @nullable */
   calendarDate?: string | null;
+  scoreBreakdown?: ContentItemScoreBreakdown;
+  /** @nullable */
+  scoreExplanation?: string | null;
+  rewriteHistory?: ContentItemRewriteHistoryItem[] | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -228,6 +236,14 @@ export interface ContentMemory {
   recentHooks: string[];
   recentTopics: string[];
   usedCtAs: string[];
+}
+
+export interface ContentImproveRequest {
+  improvementType: string;
+}
+
+export interface ContentRestoreRequest {
+  versionIndex: number;
 }
 
 export type ContentGenerationRequestCalendarDays =

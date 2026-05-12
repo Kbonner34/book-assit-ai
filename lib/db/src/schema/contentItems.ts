@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -16,6 +16,9 @@ export const contentItemsTable = pgTable("content_items", {
   scheduledDate: text("scheduled_date"),
   recommendedFormat: text("recommended_format"),
   calendarDate: text("calendar_date"),
+  scoreBreakdown: jsonb("score_breakdown"),
+  scoreExplanation: text("score_explanation"),
+  rewriteHistory: jsonb("rewrite_history"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
