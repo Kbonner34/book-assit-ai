@@ -13,4 +13,10 @@ export interface DevotionalGenerationRequest {
    */
   count: number;
   theme?: string;
+  topic?: string;
+  scripture?: string;
+  audience?: string;
+  tone?: string;
+  relatedQuote?: string;
+  contentMode?: string;
 }

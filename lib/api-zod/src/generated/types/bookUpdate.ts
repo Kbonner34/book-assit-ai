@@ -20,4 +20,6 @@ export interface BookUpdate {
   launchDate?: string;
   coverImageUrl?: string;
   manuscriptUrl?: string;
+  campaignPhase?: string;
+  contentMode?: string;
 }

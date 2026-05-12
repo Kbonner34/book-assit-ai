@@ -21,6 +21,7 @@ import BookContent from "@/pages/books/[id]/content";
 import BookDevotionals from "@/pages/books/[id]/devotionals";
 import BookOptimization from "@/pages/books/[id]/optimization";
 import BookCalendar from "@/pages/books/[id]/calendar";
+import BookBlog from "@/pages/books/[id]/blog";
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -132,6 +133,7 @@ function Router() {
       <Route path="/books/:id/devotionals" component={() => <ProtectedRoute component={BookDevotionals} />} />
       <Route path="/books/:id/optimization" component={() => <ProtectedRoute component={BookOptimization} />} />
       <Route path="/books/:id/calendar" component={() => <ProtectedRoute component={BookCalendar} />} />
+      <Route path="/books/:id/blog" component={() => <ProtectedRoute component={BookBlog} />} />
 
       <Route path="/settings" component={() => <ProtectedRoute component={SettingsPage} />} />
 

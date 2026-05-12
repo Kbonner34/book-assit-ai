@@ -5,6 +5,8 @@
  * Book Assist AI API
  * OpenAPI spec version: 0.1.0
  */
+import type { BookCampaignPhase } from "./bookCampaignPhase";
+import type { BookContentMode } from "./bookContentMode";
 import type { BookManuscriptStatus } from "./bookManuscriptStatus";
 
 export interface Book {
@@ -34,6 +36,10 @@ export interface Book {
   coverImageUrl?: string | null;
   /** @nullable */
   manuscriptUrl?: string | null;
+  /** @nullable */
+  campaignPhase?: BookCampaignPhase;
+  /** @nullable */
+  contentMode?: BookContentMode;
   manuscriptStatus: BookManuscriptStatus;
   /** @nullable */
   optimizationScore?: number | null;

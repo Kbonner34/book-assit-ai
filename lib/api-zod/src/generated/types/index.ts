@@ -8,6 +8,8 @@
 
 export * from "./analysisStatus";
 export * from "./book";
+export * from "./bookCampaignPhase";
+export * from "./bookContentMode";
 export * from "./bookInput";
 export * from "./bookManuscriptStatus";
 export * from "./bookUpdate";

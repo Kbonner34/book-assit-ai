@@ -574,6 +574,12 @@ components:
           type: ["string", "null"]
         manuscriptUrl:
           type: ["string", "null"]
+        campaignPhase:
+          type: ["string", "null"]
+          enum: [pre_launch, launch_week, published, evergreen, null]
+        contentMode:
+          type: ["string", "null"]
+          enum: [general, faith_based, null]
         manuscriptStatus:
           type: string
           enum: [none, uploaded, analyzing, analyzed, failed]
@@ -627,6 +633,10 @@ components:
           type: string
         coverImageUrl:
           type: string
+        campaignPhase:
+          type: string
+        contentMode:
+          type: string
       required:
         - title
         - authorName
@@ -659,6 +669,10 @@ components:
         coverImageUrl:
           type: string
         manuscriptUrl:
+          type: string
+        campaignPhase:
+          type: string
+        contentMode:
           type: string
 
     ManuscriptUploadRequest:
@@ -795,6 +809,12 @@ components:
         calendarDays:
           type: integer
           enum: [7, 14, 30, 90]
+        topic:
+          type: string
+        category:
+          type: string
+        contentMode:
+          type: string
       required:
         - contentTypes
 
@@ -863,6 +883,18 @@ components:
           minimum: 1
           maximum: 52
         theme:
+          type: string
+        topic:
+          type: string
+        scripture:
+          type: string
+        audience:
+          type: string
+        tone:
+          type: string
+        relatedQuote:
+          type: string
+        contentMode:
           type: string
       required:
         - count

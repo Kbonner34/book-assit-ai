@@ -21,4 +21,6 @@ export interface BookInput {
   keyQuotes?: string;
   launchDate?: string;
   coverImageUrl?: string;
+  campaignPhase?: string;
+  contentMode?: string;
 }

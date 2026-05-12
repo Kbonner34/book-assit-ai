@@ -9,6 +9,32 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * @nullable
+ */
+export type BookCampaignPhase =
+  | (typeof BookCampaignPhase)[keyof typeof BookCampaignPhase]
+  | null;
+
+export const BookCampaignPhase = {
+  pre_launch: "pre_launch",
+  launch_week: "launch_week",
+  published: "published",
+  evergreen: "evergreen",
+} as const;
+
+/**
+ * @nullable
+ */
+export type BookContentMode =
+  | (typeof BookContentMode)[keyof typeof BookContentMode]
+  | null;
+
+export const BookContentMode = {
+  general: "general",
+  faith_based: "faith_based",
+} as const;
+
 export type BookManuscriptStatus =
   (typeof BookManuscriptStatus)[keyof typeof BookManuscriptStatus];
 
@@ -47,6 +73,10 @@ export interface Book {
   coverImageUrl?: string | null;
   /** @nullable */
   manuscriptUrl?: string | null;
+  /** @nullable */
+  campaignPhase?: BookCampaignPhase;
+  /** @nullable */
+  contentMode?: BookContentMode;
   manuscriptStatus: BookManuscriptStatus;
   /** @nullable */
   optimizationScore?: number | null;
@@ -71,6 +101,8 @@ export interface BookInput {
   keyQuotes?: string;
   launchDate?: string;
   coverImageUrl?: string;
+  campaignPhase?: string;
+  contentMode?: string;
 }
 
 export interface BookUpdate {
@@ -87,6 +119,8 @@ export interface BookUpdate {
   launchDate?: string;
   coverImageUrl?: string;
   manuscriptUrl?: string;
+  campaignPhase?: string;
+  contentMode?: string;
 }
 
 export interface ManuscriptUploadRequest {
@@ -181,6 +215,9 @@ export interface ContentGenerationRequest {
   contentTypes: string[];
   platforms?: string[];
   calendarDays?: ContentGenerationRequestCalendarDays;
+  topic?: string;
+  category?: string;
+  contentMode?: string;
 }
 
 export interface ContentUpdate {
@@ -225,6 +262,12 @@ export interface DevotionalGenerationRequest {
    */
   count: number;
   theme?: string;
+  topic?: string;
+  scripture?: string;
+  audience?: string;
+  tone?: string;
+  relatedQuote?: string;
+  contentMode?: string;
 }
 
 export interface DevotionalUpdate {

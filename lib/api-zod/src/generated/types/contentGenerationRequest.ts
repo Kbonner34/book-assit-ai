@@ -11,4 +11,7 @@ export interface ContentGenerationRequest {
   contentTypes: string[];
   platforms?: string[];
   calendarDays?: ContentGenerationRequestCalendarDays;
+  topic?: string;
+  category?: string;
+  contentMode?: string;
 }

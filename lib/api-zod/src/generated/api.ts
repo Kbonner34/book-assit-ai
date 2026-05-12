@@ -33,6 +33,22 @@ export const ListBooksResponseItem = zod.object({
   launchDate: zod.string().nullish(),
   coverImageUrl: zod.string().nullish(),
   manuscriptUrl: zod.string().nullish(),
+  campaignPhase: zod
+    .union([
+      zod.literal("pre_launch"),
+      zod.literal("launch_week"),
+      zod.literal("published"),
+      zod.literal("evergreen"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  contentMode: zod
+    .union([
+      zod.literal("general"),
+      zod.literal("faith_based"),
+      zod.literal(null),
+    ])
+    .nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -65,6 +81,8 @@ export const CreateBookBody = zod.object({
   keyQuotes: zod.string().optional(),
   launchDate: zod.string().optional(),
   coverImageUrl: zod.string().optional(),
+  campaignPhase: zod.string().optional(),
+  contentMode: zod.string().optional(),
 });
 
 /**
@@ -90,6 +108,22 @@ export const GetBookResponse = zod.object({
   launchDate: zod.string().nullish(),
   coverImageUrl: zod.string().nullish(),
   manuscriptUrl: zod.string().nullish(),
+  campaignPhase: zod
+    .union([
+      zod.literal("pre_launch"),
+      zod.literal("launch_week"),
+      zod.literal("published"),
+      zod.literal("evergreen"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  contentMode: zod
+    .union([
+      zod.literal("general"),
+      zod.literal("faith_based"),
+      zod.literal(null),
+    ])
+    .nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -125,6 +159,8 @@ export const UpdateBookBody = zod.object({
   launchDate: zod.string().optional(),
   coverImageUrl: zod.string().optional(),
   manuscriptUrl: zod.string().optional(),
+  campaignPhase: zod.string().optional(),
+  contentMode: zod.string().optional(),
 });
 
 export const UpdateBookResponse = zod.object({
@@ -143,6 +179,22 @@ export const UpdateBookResponse = zod.object({
   launchDate: zod.string().nullish(),
   coverImageUrl: zod.string().nullish(),
   manuscriptUrl: zod.string().nullish(),
+  campaignPhase: zod
+    .union([
+      zod.literal("pre_launch"),
+      zod.literal("launch_week"),
+      zod.literal("published"),
+      zod.literal("evergreen"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  contentMode: zod
+    .union([
+      zod.literal("general"),
+      zod.literal("faith_based"),
+      zod.literal(null),
+    ])
+    .nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -253,6 +305,9 @@ export const GenerateContentBody = zod.object({
   calendarDays: zod
     .union([zod.literal(7), zod.literal(14), zod.literal(30), zod.literal(90)])
     .optional(),
+  topic: zod.string().optional(),
+  category: zod.string().optional(),
+  contentMode: zod.string().optional(),
 });
 
 export const GenerateContentResponseItem = zod.object({
@@ -410,6 +465,12 @@ export const generateDevotionalsBodyCountMax = 52;
 export const GenerateDevotionalsBody = zod.object({
   count: zod.number().min(1).max(generateDevotionalsBodyCountMax),
   theme: zod.string().optional(),
+  topic: zod.string().optional(),
+  scripture: zod.string().optional(),
+  audience: zod.string().optional(),
+  tone: zod.string().optional(),
+  relatedQuote: zod.string().optional(),
+  contentMode: zod.string().optional(),
 });
 
 export const GenerateDevotionalsResponseItem = zod.object({
@@ -608,6 +669,22 @@ export const GetDashboardStatsResponse = zod.object({
       launchDate: zod.string().nullish(),
       coverImageUrl: zod.string().nullish(),
       manuscriptUrl: zod.string().nullish(),
+      campaignPhase: zod
+        .union([
+          zod.literal("pre_launch"),
+          zod.literal("launch_week"),
+          zod.literal("published"),
+          zod.literal("evergreen"),
+          zod.literal(null),
+        ])
+        .nullish(),
+      contentMode: zod
+        .union([
+          zod.literal("general"),
+          zod.literal("faith_based"),
+          zod.literal(null),
+        ])
+        .nullish(),
       manuscriptStatus: zod.enum([
         "none",
         "uploaded",

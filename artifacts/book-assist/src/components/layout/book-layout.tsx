@@ -20,6 +20,7 @@ export function BookLayout({ bookId, children }: BookLayoutProps) {
     { label: "Manuscript", href: `/books/${bookId}/manuscript` },
     { label: "Content", href: `/books/${bookId}/content` },
     { label: "Devotionals", href: `/books/${bookId}/devotionals` },
+    { label: "Blog", href: `/books/${bookId}/blog` },
     { label: "Optimization", href: `/books/${bookId}/optimization` },
     { label: "Calendar", href: `/books/${bookId}/calendar` },
   ];

@@ -1,0 +1,264 @@
+Improve the onboarding, bookstore import system, and content generation logic.
+
+Current issues:
+- Generated devotionals and posts are repetitive even when users enter different keywords or themes.
+- The app behaves too much like a launch announcement generator.
+- Published authors still have to manually enter information already available on bookstore listings.
+- The app feels too limited to faith-based content only.
+
+Do not redesign the app.
+Do not remove existing functionality.
+Focus on improving:
+- onboarding flow
+- bookstore import logic
+- generation intelligence
+- personalization
+- content variation
+- project setup UX
+
+1. Improve project setup and onboarding
+
+Add support for both:
+- bookstore import
+- manual input
+
+When users create a project, first ask:
+
+“What type of book are you promoting?”
+- Pre-launch
+- Launch Week
+- Already Published
+- Evergreen Promotion
+
+If “Already Published” or “Evergreen Promotion” is selected:
+prioritize bookstore import before manual entry.
+
+Add an “Import Published Book” flow.
+
+Supported URL imports:
+- Amazon
+- KDP
+- Barnes & Noble
+- Shopify
+- Wix store
+- other product/book pages when possible
+
+Create or improve function:
+importPublishedBookFromUrl()
+
+The app should attempt to retrieve:
+- title
+- author
+- cover image
+- description
+- short blurb
+- categories
+- publication date
+- purchase link
+- reviews/ratings if available
+- formats (ebook, paperback, audiobook)
+- keywords/category clues if available
+
+After import:
+show a confirmation/edit screen.
+
+Message example:
+“Here’s what we found. You can edit anything before creating the project.”
+
+If import fails or data is incomplete:
+show friendly fallback messaging.
+
+Example:
+“We couldn’t retrieve everything automatically. Add what you know and update it later.”
+
+2. Cover image improvements
+
+Do not require a cover image URL.
+
+Allow users to:
+- use imported cover image
+- upload image manually
+- paste image URL optionally
+- skip for now
+
+3. Simplify onboarding
+
+Only require initially:
+- Book Title
+- Author Name
+
+Everything else should be optional and editable later.
+
+Add friendly helper text:
+- “Don’t worry if you don’t have everything yet.”
+- “You can update your details anytime.”
+- “Paste your bookstore link to auto-fill your project.”
+
+4. General author support + Faith-Based Mode
+
+The app should support ALL authors.
+
+Add project setting:
+Content Mode:
+- General Author
+- Faith-Based / Devotional
+
+If General Author:
+generate:
+- blogs
+- quote posts
+- newsletters
+- reader engagement posts
+- evergreen promotional posts
+- educational posts
+- storytelling posts
+- social media campaigns
+
+If Faith-Based:
+enable:
+- devotional generator
+- scripture references
+- prayer sections
+- reflection questions
+- ministry-focused captions
+
+5. Improve content generation logic
+
+Current problem:
+Generated posts are repetitive and mostly sound like:
+- “Now available”
+- “I’m excited to announce”
+- “I’m pleased to share”
+
+Fix this.
+
+Generated content should pull from:
+- manuscript analysis
+- book themes
+- chapter summaries
+- quotes
+- emotional moments
+- teaching points
+- user-entered topics
+- keywords
+- target audience
+- campaign type
+- content style
+- tone
+
+Add content categories:
+- Direct Promo
+- Quote Post
+- Devotional
+- Teaching Point
+- Reader Reflection
+- Problem/Solution
+- Behind the Book
+- Storytelling
+- Educational
+- Seasonal Campaign
+- Review Request
+- Evergreen Promotion
+- Launch Announcement
+
+6. Prevent repetitive outputs
+
+Add variation logic.
+
+Each generated piece should vary based on:
+- topic
+- platform
+- audience
+- category
+- tone
+- campaign stage
+- manuscript content
+- previously generated content
+
+Avoid repetitive launch phrases unless Launch Announcement mode is selected.
+
+7. Improve devotional generator
+
+Add optional inputs:
+- topic/thought
+- scripture
+- theme
+- audience
+- tone
+- related quote
+
+If user enters a topic:
+generate primarily from that topic plus manuscript context.
+
+If left blank:
+generate from manuscript themes and analysis.
+
+Each devotional should be unique.
+
+Do not repeat:
+- same title
+- same prayer
+- same teaching
+- same scripture
+unless intentionally requested.
+
+8. Add Blog Generator
+
+Create a Blog Generator section.
+
+Inputs:
+- topic
+- keyword
+- audience
+- tone
+- CTA
+- related quote
+- scripture optional for Faith-Based mode
+
+If user enters topic:
+generate blog from topic + book context.
+
+If topic blank:
+generate from manuscript themes and analysis.
+
+Blog output should include:
+- title
+- intro hook
+- body sections
+- key takeaway
+- CTA
+- related book tie-in
+- SEO title
+- meta description
+- social caption version
+
+9. Improve keywords
+
+Allow keywords to:
+- import from bookstore data
+- generate from manuscript analysis
+- generate from description
+- be manually edited
+
+Add:
+“Suggest Keywords” button.
+
+10. Most important
+
+The app should feel like:
+“A smart AI content assistant that understands the author’s actual book and creates unique, personalized content.”
+
+It should NOT feel like:
+- a generic announcement generator
+- a repetitive template engine
+- a launch-only tool
+
+The app must support:
+- pre-launch promotion
+- post-launch promotion
+- evergreen content
+- faith-based content
+- general author content
+- manuscript-driven content
+- topic-driven content
+- AI-assisted brainstorming

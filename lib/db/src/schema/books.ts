@@ -20,6 +20,8 @@ export const booksTable = pgTable("books", {
   manuscriptUrl: text("manuscript_url"),
   manuscriptStatus: text("manuscript_status").notNull().default("none"),
   optimizationScore: integer("optimization_score"),
+  campaignPhase: text("campaign_phase"),
+  contentMode: text("content_mode"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
