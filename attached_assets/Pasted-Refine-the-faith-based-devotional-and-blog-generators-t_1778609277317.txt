@@ -1,0 +1,105 @@
+Refine the faith-based devotional and blog generators to feel more natural, spiritual, and human.
+
+REMOVE STRUCTURE LABELS
+Do not use:
+- SECTION 1
+- SECTION 2
+- SECTION 3
+- KEY TAKEAWAY
+- CTA labels
+
+Content should flow naturally like a real devotional, sermon thought, reflection, or teaching article.
+
+SCRIPTURE INTEGRATION
+For faith-based mode:
+- automatically generate a relevant scripture
+- place scripture naturally near the opening
+- optionally include:
+  - translation reference
+  - short contextual explanation
+- scripture should match the emotional and spiritual theme
+
+BOOK MENTION RULES
+Do not repeatedly mention:
+- book title
+- author name
+- framework language
+
+The book should feel PRESENT but not constantly advertised.
+
+Limit:
+- max 1 subtle mention in the body
+- optional soft CTA at the end only
+
+WRITING STYLE
+Faith-based content should sound:
+- reflective
+- spiritually mature
+- emotionally honest
+- pastoral
+- conversational
+- wisdom-centered
+- encouraging
+- conviction-based without sounding condemning
+
+Avoid:
+- corporate language
+- “framework”
+- “this book teaches”
+- “this post is about”
+- excessive explanation
+- repetitive phrasing
+- robotic transitions
+
+NATURAL FLOW
+Instead of labeled sections:
+Use:
+- paragraph transitions
+- reflective questions
+- observations
+- teaching moments
+- scripture insight
+- personal application
+
+OUTPUT STYLE
+The devotional/blog should read like:
+- a genuine devotional
+- a pastoral blog
+- a spiritual reflection
+- a meaningful teaching post
+
+NOT:
+- a sales article
+- AI-generated outline
+- numbered essay
+- structured marketing copy
+
+CTA CHANGES
+CTA should be optional and soft.
+
+Examples:
+- “If this encouraged you, the book goes deeper.”
+- “There’s more on this in the full book.”
+- “I write more about this in Arise and Shine.”
+
+No aggressive selling language.
+
+QUALITY IMPROVEMENTS
+Reduce:
+- repetition
+- title stuffing
+- keyword stuffing
+- overexplaining
+
+Increase:
+- depth
+- emotional resonance
+- scripture alignment
+- wisdom
+- readability
+- authenticity
+
+After updates:
+1. show example devotional output
+2. show example faith-based blog output
+3. explain what changed in the prompt system

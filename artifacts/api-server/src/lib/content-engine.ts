@@ -168,12 +168,12 @@ export function scoreContent(
   // SEO (blogs only)
   let seoStrength: number | undefined;
   if (contentType === "blog_post") {
-    seoStrength = 2;
+    seoStrength = 3;
     if (/SEO TITLE:/i.test(content)) seoStrength += 2;
     if (/META DESCRIPTION:/i.test(content)) seoStrength += 2;
-    if (/SECTION \d|---|\bINTRO:/i.test(content)) seoStrength += 2;
     if (/KEYWORDS?:/i.test(content)) seoStrength += 1;
-    if (kws.filter(k => lower.includes(k)).length > 1) seoStrength += 1;
+    if (kws.filter(k => lower.includes(k)).length > 1) seoStrength += 2;
+    // Do NOT reward structural labels (SECTION 1, INTRO:, ---) — natural flow is preferred
     seoStrength = Math.min(10, seoStrength);
   }
 
@@ -231,16 +231,64 @@ const IMPROVEMENT_HOOKS_IG = [
   "Three years ago, this would have scared me to post.",
 ];
 
-const FAITH_SCRIPTURES = [
-  "Jeremiah 29:11 — \"For I know the plans I have for you,\" declares the LORD, \"plans to prosper you and not to harm you.\"",
-  "Proverbs 3:5-6 — Trust in the LORD with all your heart and lean not on your own understanding.",
-  "Isaiah 43:19 — See, I am doing a new thing! Now it springs up; do you not perceive it?",
-  "Philippians 4:13 — I can do all this through him who gives me strength.",
-  "Romans 8:28 — And we know that in all things God works for the good of those who love him.",
-  "Psalm 46:10 — Be still, and know that I am God.",
-  "Ephesians 3:20 — Now to him who is able to do immeasurably more than all we ask or imagine.",
-  "Lamentations 3:22-23 — Great is his faithfulness; his mercies are new every morning.",
-];
+// ─── Faith Scripture Pool (thematic) ─────────────────────────────────────────
+
+const FAITH_SCRIPTURE_POOL = {
+  purpose: [
+    `"For I know the plans I have for you," declares the LORD, "plans to prosper you and not to harm you, plans to give you hope and a future." — Jeremiah 29:11 (NIV)`,
+    `"For we are God's handiwork, created in Christ Jesus to do good works, which God prepared in advance for us to do." — Ephesians 2:10 (NIV)`,
+    `"Many are the plans in a person's heart, but it is the LORD's purpose that prevails." — Proverbs 19:21 (NIV)`,
+  ],
+  strength: [
+    `"I can do all this through him who gives me strength." — Philippians 4:13 (NIV)`,
+    `"So do not fear, for I am with you; do not be dismayed, for I am your God. I will strengthen you and help you." — Isaiah 41:10 (NIV)`,
+    `"Be strong and courageous. Do not be afraid; do not be discouraged, for the LORD your God will be with you wherever you go." — Joshua 1:9 (NIV)`,
+  ],
+  peace: [
+    `"Be still, and know that I am God." — Psalm 46:10 (NIV)`,
+    `"Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled and do not be afraid." — John 14:27 (NIV)`,
+    `"And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus." — Philippians 4:7 (NIV)`,
+  ],
+  identity: [
+    `"I praise you because I am fearfully and wonderfully made; your works are wonderful, I know that full well." — Psalm 139:14 (NIV)`,
+    `"I have been crucified with Christ and I no longer live, but Christ lives in me." — Galatians 2:20 (NIV)`,
+    `"Neither height nor depth, nor anything else in all creation, will be able to separate us from the love of God that is in Christ Jesus our Lord." — Romans 8:39 (NIV)`,
+  ],
+  renewal: [
+    `"See, I am doing a new thing! Now it springs up; do you not perceive it? I am making a way in the wilderness and streams in the wasteland." — Isaiah 43:19 (NIV)`,
+    `"The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness." — Lamentations 3:22-23 (ESV)`,
+    `"Those who hope in the LORD will renew their strength. They will soar on wings like eagles; they will run and not grow weary." — Isaiah 40:31 (NIV)`,
+  ],
+  obedience: [
+    `"Trust in the LORD with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight." — Proverbs 3:5-6 (NIV)`,
+    `"If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you." — James 1:5 (NIV)`,
+    `"Then you will know the truth, and the truth will set you free." — John 8:32 (NIV)`,
+  ],
+  hope: [
+    `"And we know that in all things God works for the good of those who love him, who have been called according to his purpose." — Romans 8:28 (NIV)`,
+    `"May the God of hope fill you with all joy and peace as you trust in him, so that you may overflow with hope by the power of the Holy Spirit." — Romans 15:13 (NIV)`,
+    `"Now to him who is able to do immeasurably more than all we ask or imagine, according to his power that is at work within us." — Ephesians 3:20 (NIV)`,
+  ],
+};
+
+// Flat array kept for backward-compatibility with the content improver
+const FAITH_SCRIPTURES: string[] = Object.values(FAITH_SCRIPTURE_POOL).flat();
+
+/**
+ * Select a thematically appropriate scripture based on the content context.
+ */
+function selectScripture(ctx: ContentCtx, seed: number): string {
+  const kws = `${ctx.topic || ""} ${ctx.keywords.join(" ")}`.toLowerCase();
+  let category: keyof typeof FAITH_SCRIPTURE_POOL = "purpose";
+  if (/strength|courage|fear|afraid|bold|warrior/i.test(kws)) category = "strength";
+  else if (/peace|still|rest|quiet|calm|anxious|worry/i.test(kws)) category = "peace";
+  else if (/identity|worth|value|who you are|self|enough|worthy/i.test(kws)) category = "identity";
+  else if (/new|season|change|fresh|start|begin|next chapter/i.test(kws)) category = "renewal";
+  else if (/trust|obey|obedience|discern|wisdom|path|direction/i.test(kws)) category = "obedience";
+  else if (/hope|future|good|promise|wait|waiting/i.test(kws)) category = "hope";
+  const pool = FAITH_SCRIPTURE_POOL[category];
+  return pool[Math.abs(seed) % pool.length];
+}
 
 export function improveContent(
   content: string,
@@ -308,9 +356,9 @@ export function improveContent(
 
     case "make_more_devotional": {
       const scripture = FAITH_SCRIPTURES[Math.floor(Math.random() * FAITH_SCRIPTURES.length)];
-      const devotionalFrame = `Scripture: ${scripture}\n\nTeaching:\n`;
-      const reflection = `\n\nReflection:\nHow does this connect to where you are right now? What is God inviting you to trust Him with today?\n\nPrayer:\nLord, meet us here — in the questions, in the waiting, in the work. Give us clarity, courage, and peace. Amen.`;
-      return devotionalFrame + content.trim() + reflection;
+      const opening = `${scripture}\n\nWhat strikes me about this passage isn't just the promise — it's the posture it requires of us.`;
+      const reflection = `\n\nWhere does this land for you right now? What is God inviting you to trust Him with — not eventually, but today?\n\nLord, meet us here — in the questions, in the waiting, in the work. Give us the clarity to see clearly and the courage to move honestly. Amen.`;
+      return opening + "\n\n" + content.trim() + reflection;
     }
 
     case "make_more_viral": {
@@ -908,74 +956,118 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
       const topic = ctx.topic || `What ${ctx.audience} Need to Know — and Why Most Advice Gets It Wrong`;
       const kws = ctx.keywords.slice(0, 4).join(", ");
       const kw1 = ctx.keywords[0] || ctx.audience;
+      const v = seed % 3;
 
+      // ── Faith-based blog: natural pastoral/teaching flow ──────────────────
+      if (ctx.mode === "faith_based") {
+        const scripture = selectScripture(ctx, seed);
+        const faithTitle = ctx.topic
+          ? ctx.topic
+          : [`When God's Timing Doesn't Match Yours`, `The Permission You've Been Waiting For`, `What Faithfulness Looks Like in the In-Between`][v];
+
+        const faithOpenings = [
+          `There's a particular kind of exhaustion that comes from working hard in the right direction but still feeling like you're not getting there fast enough.\n\nIt's not laziness. It's not disobedience. It's the weight of faithfulness without visible proof — and for ${ctx.audience}, it's one of the most common and least-talked-about struggles I've encountered.`,
+
+          `I want to talk about something most ${ctx.audience} feel but rarely say out loud: the quiet fear that you might be doing everything right and still missing it.\n\nNot failing dramatically. Not wandering into obvious sin. Just — quietly wondering whether the work you're doing is actually landing where it's supposed to.`,
+
+          `Most of the turning points I've seen in the lives of ${ctx.audience} don't happen in a single dramatic moment. They happen in a quiet shift — usually after a long stretch of faithfulness that didn't seem to be producing anything visible yet.`,
+        ];
+
+        const faithMiddle = [
+          `${scripture}\n\nWhat I keep returning to in that passage is not the promise — it's what the promise requires of us. Trust is not passive. It's active in the most countercultural way: it asks us to move forward without the full picture, to submit our understanding to Someone whose understanding runs deeper than ours.\n\nFor ${ctx.audience}, this is often where the real test lives. Not in the obvious choices, but in the quiet ones — the ones where you know what God is inviting, and you're simply not sure you're ready.`,
+
+          `${scripture}\n\nThis verse doesn't promise that the path will be easy, or that the results will come quickly, or that the people around you will understand what you're doing. It promises that the path will be made straight. That there is a path. And that the one making it straight knows you better than you know yourself.\n\nThe work for ${ctx.audience} is learning to trust that — not as a feeling, but as a decision made again and again, often in the middle of difficulty.`,
+
+          `${scripture}\n\nThere's a faithfulness being described here that doesn't require certainty as a prerequisite. It requires honesty — about where you are, what you're carrying, and what you're being invited to trust God with today. That kind of faithfulness is quieter than we expect. Less dramatic. But it compounds over time in ways that are genuinely extraordinary.`,
+        ];
+
+        const faithClose = [
+          `What I've learned — slowly, over many conversations with ${ctx.audience} — is that the breakthrough rarely comes from doing something bigger. It comes from doing the next faithful thing with more honesty than the last time.\n\nStart there. The rest tends to follow.\n\n${ctx.link !== "[link in bio]" ? `If this encouraged you, there's more in the full book — ${ctx.link}` : ""}`,
+
+          `The invitation today isn't to figure it all out. It's to take the next honest step and trust that the God who set you on this path is still directing it.\n\nThat's not a small thing. In the middle of uncertainty, it's everything.\n\n${ctx.link !== "[link in bio]" ? `I write more about this in the full book — ${ctx.link}` : ""}`,
+
+          `God doesn't ask for perfection. He asks for presence — showing up honestly in the work He's placed in front of you, even when it's slower than you hoped, even when it's harder than you planned.\n\nYou're not behind. You're in the middle of something. Keep going.\n\n${ctx.link !== "[link in bio]" ? `There's more on this in the book — ${ctx.link}` : ""}`,
+        ];
+
+        const body = [
+          `TITLE: ${faithTitle}`,
+          `SEO TITLE: ${faithTitle} | ${ctx.author}`,
+          `META DESCRIPTION: A pastoral reflection for ${ctx.audience} — on faithfulness, calling, and what it means to keep going when the path isn't fully clear.`,
+          ``,
+          faithOpenings[v],
+          ``,
+          faithMiddle[v],
+          ``,
+          faithClose[v],
+          ``,
+          `KEYWORDS: ${kws || ctx.audience}, faith, calling, devotional`,
+        ].filter(s => s !== undefined).join("\n");
+
+        return {
+          body,
+          hashtags: buildTags(ctx, ["FaithBlog", "ChristianAuthor", "DevotionalWriting"]),
+          cta: ctx.link !== "[link in bio]" ? `If this encouraged you — ${ctx.link}` : "Share this with someone who needs it.",
+          score: 90, format: "blog",
+        };
+      }
+
+      // ── General blog: clean structure, no template labels in body ─────────
       const introVariants = [
-        `Something shifted in the way I talk about ${kw1 || topic} after I finished writing "${ctx.title}".\n\nNot because the research changed. Because I finally had language for what I'd been observing — and watching other ${ctx.audience} try to navigate — for years.\n\nThis post is my attempt to share the clearest version of that.`,
+        `Something shifted in the way I talk about ${kw1 || topic} after I finished writing about it seriously for the first time.\n\nNot because the research changed. Because I finally had language for what I'd been observing — and watching ${ctx.audience} try to navigate — for years.`,
 
-        `Here's what I've stopped believing about ${topic}:\n\nThat more information is the answer.\n\n${ctx.audience} don't struggle because they lack knowledge. They struggle because the frameworks they've been given don't actually fit their situation. This post is about the framework that does.`,
+        `Here's what I've stopped believing about ${topic}: that more information is the answer.\n\n${ctx.audience} don't struggle because they lack knowledge. They struggle because what they've been given doesn't actually fit their situation. This post is about a way of thinking about it that does.`,
 
-        `I wrote "${ctx.title}" after a long stretch of watching the same pattern repeat.\n\n${ctx.audience} who were smart, capable, and genuinely motivated — still stuck. Not from lack of effort, but because they were solving the wrong problem.\n\nThis post unpacks what I mean by that.`,
+        `I spent a long stretch watching the same pattern repeat: ${ctx.audience} who were smart, capable, and genuinely motivated — still stuck. Not from lack of effort. From solving the wrong problem.\n\nThis post is my attempt to name what that problem actually is.`,
       ];
 
-      const section1Variants = [
+      const body1Variants = [
         synthesizeInsight(ctx, "gap"),
-        `Here's the version of this conversation most people are having:\n\nWork harder. Be more consistent. Find the right strategy. Optimize your approach.\n\nIt's not bad advice. It's just advice built for a different problem than the one most ${ctx.audience} are actually dealing with. The issue isn't effort. It's clarity — specifically, clarity about what you're actually up against.`,
-        `The conventional wisdom in the ${kw1 || ctx.audience} space tends to land on the same answer: do more, track more, optimize more. And there's a reason that advice keeps circulating — it sounds actionable.\n\nBut here's what it misses: the people who actually move forward aren't the ones who found the perfect system. They're the ones who finally named what was actually in the way.`,
+        `The conversation most people are having about ${topic} tends to land in the same place: work harder, be more consistent, optimize your approach. It's not wrong advice. It's just built for a different problem than the one most ${ctx.audience} are actually dealing with. The issue isn't effort. It's clarity about what you're actually up against.`,
+        `The conventional wisdom in this space tends to say: do more, track more, refine more. There's a reason that advice keeps circulating — it sounds actionable. But the people who actually move forward aren't usually the ones who found a better system. They're the ones who finally named what was actually in the way.`,
       ];
 
-      const section2Variants = [
+      const body2Variants = [
         synthesizeInsight(ctx, "solution"),
-        `What I've seen work — and this surprised me when I first noticed it — isn't a technique. It's a decision.\n\nThe ${ctx.audience} who shifted weren't following a better playbook. They were finally willing to be honest about what wasn't working and stop defending why it made sense.\n\nThat's the starting point that "${ctx.title}" was built around.`,
+        `What I've seen work — and this caught me off guard when I first noticed it — isn't a technique. It's a decision. The ${ctx.audience} who shifted weren't following a more refined playbook. They were finally willing to be honest about what wasn't working and stop defending the reasons it made sense to keep at it.`,
         synthesizeInsight(ctx, "truth"),
       ];
 
-      const section3Variants = [
-        synthesizeInsight(ctx, "action"),
-        `Start here:\n→ Write down the thing you keep circling without directly addressing. That's your real obstacle — not the symptom you've been managing.\n→ Ask: "What would I do if I knew the answer was yes?" Notice the resistance that surfaces.\n→ Take one specific, honest action today. Not because it solves everything — because movement changes your relationship to the problem.`,
-        `Three shifts worth making this week:\n\nFirst: stop trying to resolve the symptom and name the pattern underneath it. The symptom is what you've been managing. The pattern is what created it.\n\nSecond: give yourself permission to say out loud the thing you've been keeping internal. Unspoken clarity is still confusion.\n\nThird: act on what you already know. You probably know more than you've let yourself use.`,
+      const body3Variants = [
+        `Start with this: name the real obstacle — not the symptom you've been managing. Then ask yourself: "What would I do if I knew the answer was yes?" The resistance you notice in answering that is usually the place worth spending time.\n\nTake one small, honest action today. Not because it solves everything. Because it changes your relationship to the problem.`,
+        `Write down the thing you keep circling without directly addressing. That's the real obstacle — not what you've been managing.\n\nThen ask: what's the smallest honest action you could take before the end of this week? Not the one that solves everything. The one that proves movement is possible.`,
+        `Three things worth shifting:\n\nName the pattern underneath the symptom you've been managing. Give yourself permission to say aloud what you've been keeping internal — unspoken clarity is still confusion. And act on what you already know, even if the picture isn't complete yet.`,
       ];
 
-      const v = seed % 3;
+      const softClose = [
+        `The path forward rarely looks the way you imagined. But it always starts with the question you've been avoiding — and the honesty to sit with the real answer.`,
+        `Whatever you're working through right now: the next honest step matters more than having the whole thing figured out. Trust that.`,
+        `You probably know more about what needs to happen than you've let yourself admit. Start there.`,
+      ];
+
       const body = [
         `TITLE: ${topic}`,
         `SEO TITLE: ${topic} | ${ctx.author}`,
-        `META DESCRIPTION: ${ctx.author}, author of "${ctx.title}", writes for ${ctx.audience} who are ready for something more honest than the usual advice. This post covers ${kw1 || topic} in specific, usable terms.`,
+        `META DESCRIPTION: ${ctx.author} writes for ${ctx.audience} who are ready for something more honest than the usual advice — specific, direct, and actually useful.`,
         ``,
-        `INTRO:`,
         introVariants[v],
         ``,
-        `---`,
+        body1Variants[v],
         ``,
-        `SECTION 1: Why the usual advice isn't landing`,
-        section1Variants[v],
+        body2Variants[v],
         ``,
-        `---`,
+        body3Variants[v],
         ``,
-        `SECTION 2: What actually changes things`,
-        section2Variants[v],
+        softClose[v],
         ``,
-        `---`,
-        ``,
-        `SECTION 3: Where to start`,
-        section3Variants[v],
-        ``,
-        `---`,
-        ``,
-        `KEY TAKEAWAY:`,
-        `The path forward rarely looks the way you imagined. But it always starts with the question you've been avoiding asking — and the honesty to sit with the real answer.`,
-        ``,
-        `---`,
-        ``,
-        `CTA:`,
-        `If this hit close, "${ctx.title}" goes deeper. It's the full map — the tools, the stories, and the specific language that dozens of ${ctx.audience} have used to actually move.\n\nOrder at ${ctx.link}.`,
+        ctx.link !== "[link in bio]" ? `If this resonated, the full book goes deeper — ${ctx.link}` : "",
         ``,
         `KEYWORDS: ${kws || ctx.audience}`,
-      ].join("\n");
+      ].filter(s => s !== undefined).join("\n");
 
       return {
         body,
         hashtags: buildTags(ctx, ["BlogPost", "AuthorBlog"]),
-        cta: `Order "${ctx.title}" at ${ctx.link}`,
+        cta: ctx.link !== "[link in bio]" ? `Read more at ${ctx.link}` : "Share this post.",
         score: 88, format: "blog",
       };
     },
@@ -1058,18 +1150,54 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
     },
 
     devotional: (ctx, seed) => {
-      const scripture = FAITH_SCRIPTURES[Math.floor(Math.random() * FAITH_SCRIPTURES.length)];
-      const kw1 = ctx.keywords[0] || "purpose";
-      const teachingVariants = [
-        `As ${ctx.audience}, we're often asked to lead before we feel ready, to speak before we feel certain, and to move before we can see the whole path.\n\nBut faith has never required complete clarity before the first step. It requires honesty — about where we are, what we're carrying, and what we've been afraid to bring into the light.\n\nThe themes in "${ctx.title}" return to this again and again: that the clarity we're looking for tends to come through the steps we've been hesitating to take, not before them.`,
-        `There's a version of obedience that looks like waiting — and a version that looks like avoidance. They can feel identical from the inside.\n\nOne of the threads I kept returning to in "${ctx.title}" is how ${ctx.audience} learn to tell the difference. The answer, more often than not, isn't found in more prayer or more discernment. It's found in more honesty — about what we already know, and what we've been reluctant to act on.\n\nGod tends to honor the honest step, even when it's incomplete.`,
-        `What does it mean to walk in truth when the path isn't clear?\n\nFor ${ctx.audience}, this question shows up constantly — in leadership, in relationships, in the quiet moments when you know something needs to change and you're not sure you're ready.\n\nThe invitation in "${ctx.title}" is not to manufacture certainty. It's to act faithfully on what you already know — and trust that the next thing will become visible once you move.`,
+      const scripture = selectScripture(ctx, seed);
+      const topic = ctx.topic || "the step you've been hesitating to take";
+      const audience = ctx.audience;
+      const v = seed % 3;
+
+      const devotionals = [
+        // ── Variant 0: The gap between knowing and moving ──
+        [
+          `There's a particular kind of stillness that settles in when you know — really know — what the next step is, but you haven't taken it yet.`,
+          `It doesn't feel like disobedience. It feels like caution, like wisdom, like waiting on God. And sometimes it is. But sometimes we use the language of patience to cover what is actually fear, and we call the stillness holy because naming it otherwise is too uncomfortable.`,
+          `${scripture}`,
+          `What strikes me about this isn't the command. It's the admission built into it — that our own understanding will lead us sideways. Not because we're not capable, but because our understanding was never designed to carry what we've asked it to hold.`,
+          `For ${audience}, the questions you're carrying right now — about direction, about whether you're ready, about whether you're hearing clearly — they're not problems to solve before you move. They're companions for the journey. God rarely gives full clarity before the first step. He tends to give just enough light for where your foot is about to land.`,
+          `What would it look like to take one honest step today — not the whole journey, just the next honest step?`,
+          `Lord, quiet the part of us that is waiting for certainty You never promised. Give us the courage to trust You past what we can see, and the peace to move when You invite us to move — before we feel fully ready. Amen.`,
+          ctx.link !== "[link in bio]" ? `If this encouraged you, there's more in the book — ${ctx.link}` : "",
+        ].filter(Boolean).join("\n\n"),
+
+        // ── Variant 1: New seasons arrive quietly ──
+        [
+          `God doesn't usually announce a new season the way we hope He will.`,
+          `There's rarely a clear signal that one chapter has closed and another is ready to begin. Most of the time, the invitation into something new looks like an ordinary morning with a quiet pull toward something we've been putting off naming. And because it doesn't feel dramatic enough, we wait for something more — a bigger sign, more certainty, a clearer word.`,
+          `${scripture}`,
+          `The question at the end of that verse is worth sitting with. Not "will I do a new thing" — the new thing is already springing up. The question is whether we're perceiving it. How often do we miss what God is already doing because we're looking for it to arrive in a form we recognize?`,
+          `For ${audience}, this matters deeply. The hesitation isn't usually about whether you believe God can move. It's about whether you're willing to move with Him before you can see the destination. That's always been the nature of faith — not certainty that it will look the way you imagined, but trust that God is faithful in the in-between.`,
+          `Where might something new be quietly stirring in your life right now — something you've been dismissing because it didn't arrive the way you expected?`,
+          `Father, give us eyes to see what You're already doing. Help us loosen our grip on how we imagined this would look, and find the courage to say yes to what's actually opening. Amen.`,
+          ctx.link !== "[link in bio]" ? `There's more on this in the full book — ${ctx.link}` : "",
+        ].filter(Boolean).join("\n\n"),
+
+        // ── Variant 2: You are not behind ──
+        [
+          `One of the most persistent lies ${audience} carry is the belief that they are behind.`,
+          `Behind where they thought they'd be by now. Behind people who seem to have figured out things they're still working through. Behind some imaginary schedule that feels spiritual because it's attached to calling and purpose. And so they move through their days with a low-grade grief for a timeline they never actually received from God.`,
+          `${scripture}`,
+          `That phrase — "prepared in advance" — is the part worth holding onto. Not "works you'll eventually earn access to when you've caught up." Works prepared in advance. Before the delays. Before the detours. Before the seasons that looked like failure. The purpose God has for you was not written around the version of your life where everything went according to plan. It was written around this one.`,
+          `The question today isn't whether you're behind. The question is whether you're willing to show up fully for what's actually in front of you — not the life you imagined at this point, but the real one, with all its complexity and grace.`,
+          `What would change in how you carry today if you truly believed your calling was prepared for the path you've actually walked?`,
+          `Lord, quiet the voice that measures our worth by our pace. Remind us that You are not surprised by any part of our story — and that Your plans for us were written for the whole of it. Help us to receive today as enough. Amen.`,
+          ctx.link !== "[link in bio]" ? `I write more about this in the full book — ${ctx.link}` : "",
+        ].filter(Boolean).join("\n\n"),
       ];
+
       return {
-        body: `DEVOTIONAL: Walking in Truth\n\nScripture: ${scripture}\n\nTeaching:\n${teachingVariants[seed % 3]}\n\nReflection Questions:\n1. What has God been showing you lately that you haven't fully received yet?\n2. Where is fear disguising itself as wisdom in your life right now?\n3. Who in your community needs to hear what you've been keeping to yourself?\n\nPrayer:\nLord, give us the courage to be honest. Give us the discernment to name what we see clearly. And give us the peace to move when you say move — without waiting until we feel certain. Amen.\n\nFor the full book: ${ctx.link}`,
+        body: devotionals[v],
         hashtags: buildTags(ctx, ["Devotional", "FaithContent", "ChristianAuthor"]),
         cta: "Share this with someone who needs it today.",
-        score: 87, format: "devotional",
+        score: 90, format: "devotional",
       };
     },
 
