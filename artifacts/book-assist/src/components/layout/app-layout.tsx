@@ -12,8 +12,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, BookOpen, Settings, Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LayoutDashboard, BookOpen, Settings } from "lucide-react";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -63,11 +62,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex flex-col min-w-0 bg-background">
           {/* Mobile header */}
           <header className="h-14 flex items-center gap-4 px-4 border-b border-border md:hidden shrink-0">
-            <SidebarTrigger asChild>
-              <Button variant="ghost" size="icon" className="shrink-0">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SidebarTrigger>
+            <SidebarTrigger className="shrink-0" />
             <Link href="/dashboard">
               <span className="font-serif font-bold text-primary">Book Assist AI</span>
             </Link>
