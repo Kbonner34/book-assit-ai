@@ -40,6 +40,10 @@ export interface Book {
   campaignPhase?: BookCampaignPhase;
   /** @nullable */
   contentMode?: BookContentMode;
+  /** @nullable */
+  brandVoice?: string | null;
+  /** @nullable */
+  brandVoiceCustomInstructions?: string | null;
   manuscriptStatus: BookManuscriptStatus;
   /** @nullable */
   optimizationScore?: number | null;

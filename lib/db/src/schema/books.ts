@@ -22,6 +22,8 @@ export const booksTable = pgTable("books", {
   optimizationScore: integer("optimization_score"),
   campaignPhase: text("campaign_phase"),
   contentMode: text("content_mode"),
+  brandVoice: text("brand_voice"),
+  brandVoiceCustomInstructions: text("brand_voice_custom_instructions"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

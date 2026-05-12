@@ -23,4 +23,6 @@ export interface BookInput {
   coverImageUrl?: string;
   campaignPhase?: string;
   contentMode?: string;
+  brandVoice?: string;
+  brandVoiceCustomInstructions?: string;
 }

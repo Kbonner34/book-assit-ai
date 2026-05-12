@@ -77,6 +77,10 @@ export interface Book {
   campaignPhase?: BookCampaignPhase;
   /** @nullable */
   contentMode?: BookContentMode;
+  /** @nullable */
+  brandVoice?: string | null;
+  /** @nullable */
+  brandVoiceCustomInstructions?: string | null;
   manuscriptStatus: BookManuscriptStatus;
   /** @nullable */
   optimizationScore?: number | null;
@@ -103,6 +107,8 @@ export interface BookInput {
   coverImageUrl?: string;
   campaignPhase?: string;
   contentMode?: string;
+  brandVoice?: string;
+  brandVoiceCustomInstructions?: string;
 }
 
 export interface BookUpdate {
@@ -121,6 +127,8 @@ export interface BookUpdate {
   manuscriptUrl?: string;
   campaignPhase?: string;
   contentMode?: string;
+  brandVoice?: string;
+  brandVoiceCustomInstructions?: string;
 }
 
 export interface ManuscriptUploadRequest {
@@ -199,6 +207,27 @@ export interface ContentItem {
   calendarDate?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export type ContentMemoryUsedPlatformsItem = {
+  platform: string;
+  count: number;
+};
+
+export type ContentMemoryUsedTypesItem = {
+  contentType: string;
+  count: number;
+};
+
+export interface ContentMemory {
+  totalGenerated: number;
+  totalApproved: number;
+  totalPublished: number;
+  usedPlatforms: ContentMemoryUsedPlatformsItem[];
+  usedTypes: ContentMemoryUsedTypesItem[];
+  recentHooks: string[];
+  recentTopics: string[];
+  usedCtAs: string[];
 }
 
 export type ContentGenerationRequestCalendarDays =

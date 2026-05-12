@@ -24,6 +24,7 @@ import type {
   CalendarDay,
   ContentGenerationRequest,
   ContentItem,
+  ContentMemory,
   ContentUpdate,
   DashboardStats,
   Devotional,
@@ -871,6 +872,93 @@ export function useListContent<
 }
 
 /**
+ * @summary Get content memory insights for a book
+ */
+export const getGetContentMemoryUrl = (id: number) => {
+  return `/api/books/${id}/content/memory`;
+};
+
+export const getContentMemory = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ContentMemory> => {
+  return customFetch<ContentMemory>(getGetContentMemoryUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetContentMemoryQueryKey = (id: number) => {
+  return [`/api/books/${id}/content/memory`] as const;
+};
+
+export const getGetContentMemoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getContentMemory>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getContentMemory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetContentMemoryQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getContentMemory>>
+  > = ({ signal }) => getContentMemory(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getContentMemory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetContentMemoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getContentMemory>>
+>;
+export type GetContentMemoryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get content memory insights for a book
+ */
+
+export function useGetContentMemory<
+  TData = Awaited<ReturnType<typeof getContentMemory>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getContentMemory>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetContentMemoryQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Generate content for a book project
  */
 export const getGenerateContentUrl = (id: number) => {
@@ -1294,6 +1382,90 @@ export const useMarkContentPublished = <
   TContext
 > => {
   return useMutation(getMarkContentPublishedMutationOptions(options));
+};
+
+/**
+ * @summary Repurpose a blog post into multiple content formats
+ */
+export const getRepurposeContentUrl = (id: number) => {
+  return `/api/content/${id}/repurpose`;
+};
+
+export const repurposeContent = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ContentItem[]> => {
+  return customFetch<ContentItem[]>(getRepurposeContentUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRepurposeContentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof repurposeContent>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof repurposeContent>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["repurposeContent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof repurposeContent>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return repurposeContent(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RepurposeContentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof repurposeContent>>
+>;
+
+export type RepurposeContentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Repurpose a blog post into multiple content formats
+ */
+export const useRepurposeContent = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof repurposeContent>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof repurposeContent>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getRepurposeContentMutationOptions(options));
 };
 
 /**

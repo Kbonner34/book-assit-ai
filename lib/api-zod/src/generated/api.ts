@@ -49,6 +49,8 @@ export const ListBooksResponseItem = zod.object({
       zod.literal(null),
     ])
     .nullish(),
+  brandVoice: zod.string().nullish(),
+  brandVoiceCustomInstructions: zod.string().nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -83,6 +85,8 @@ export const CreateBookBody = zod.object({
   coverImageUrl: zod.string().optional(),
   campaignPhase: zod.string().optional(),
   contentMode: zod.string().optional(),
+  brandVoice: zod.string().optional(),
+  brandVoiceCustomInstructions: zod.string().optional(),
 });
 
 /**
@@ -124,6 +128,8 @@ export const GetBookResponse = zod.object({
       zod.literal(null),
     ])
     .nullish(),
+  brandVoice: zod.string().nullish(),
+  brandVoiceCustomInstructions: zod.string().nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -161,6 +167,8 @@ export const UpdateBookBody = zod.object({
   manuscriptUrl: zod.string().optional(),
   campaignPhase: zod.string().optional(),
   contentMode: zod.string().optional(),
+  brandVoice: zod.string().optional(),
+  brandVoiceCustomInstructions: zod.string().optional(),
 });
 
 export const UpdateBookResponse = zod.object({
@@ -195,6 +203,8 @@ export const UpdateBookResponse = zod.object({
       zod.literal(null),
     ])
     .nullish(),
+  brandVoice: zod.string().nullish(),
+  brandVoiceCustomInstructions: zod.string().nullish(),
   manuscriptStatus: zod.enum([
     "none",
     "uploaded",
@@ -291,6 +301,34 @@ export const ListContentResponseItem = zod.object({
   updatedAt: zod.string(),
 });
 export const ListContentResponse = zod.array(ListContentResponseItem);
+
+/**
+ * @summary Get content memory insights for a book
+ */
+export const GetContentMemoryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetContentMemoryResponse = zod.object({
+  totalGenerated: zod.number(),
+  totalApproved: zod.number(),
+  totalPublished: zod.number(),
+  usedPlatforms: zod.array(
+    zod.object({
+      platform: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+  usedTypes: zod.array(
+    zod.object({
+      contentType: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+  recentHooks: zod.array(zod.string()),
+  recentTopics: zod.array(zod.string()),
+  usedCtAs: zod.array(zod.string()),
+});
 
 /**
  * @summary Generate content for a book project
@@ -420,6 +458,32 @@ export const MarkContentPublishedResponse = zod.object({
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
+
+/**
+ * @summary Repurpose a blog post into multiple content formats
+ */
+export const RepurposeContentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RepurposeContentResponseItem = zod.object({
+  id: zod.number(),
+  bookId: zod.number(),
+  contentType: zod.string(),
+  platform: zod.string(),
+  content: zod.string(),
+  hashtags: zod.string().nullish(),
+  callToAction: zod.string().nullish(),
+  score: zod.number().nullish(),
+  isApproved: zod.boolean(),
+  isPublished: zod.boolean(),
+  scheduledDate: zod.string().nullish(),
+  recommendedFormat: zod.string().nullish(),
+  calendarDate: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const RepurposeContentResponse = zod.array(RepurposeContentResponseItem);
 
 /**
  * @summary Duplicate a content item
@@ -685,6 +749,8 @@ export const GetDashboardStatsResponse = zod.object({
           zod.literal(null),
         ])
         .nullish(),
+      brandVoice: zod.string().nullish(),
+      brandVoiceCustomInstructions: zod.string().nullish(),
       manuscriptStatus: zod.enum([
         "none",
         "uploaded",

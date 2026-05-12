@@ -213,6 +213,25 @@ paths:
                 items:
                   $ref: "#/components/schemas/ContentItem"
 
+  /books/{id}/content/memory:
+    get:
+      operationId: getContentMemory
+      tags: [content]
+      summary: Get content memory insights for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content memory insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentMemory"
+
   /books/{id}/content/generate:
     post:
       operationId: generateContent
@@ -315,6 +334,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/repurpose:
+    post:
+      operationId: repurposeContent
+      tags: [content]
+      summary: Repurpose a blog post into multiple content formats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Repurposed content items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentItem"
 
   /content/{id}/duplicate:
     post:
@@ -580,6 +620,10 @@ components:
         contentMode:
           type: ["string", "null"]
           enum: [general, faith_based, null]
+        brandVoice:
+          type: ["string", "null"]
+        brandVoiceCustomInstructions:
+          type: ["string", "null"]
         manuscriptStatus:
           type: string
           enum: [none, uploaded, analyzing, analyzed, failed]
@@ -637,6 +681,10 @@ components:
           type: string
         contentMode:
           type: string
+        brandVoice:
+          type: string
+        brandVoiceCustomInstructions:
+          type: string
       required:
         - title
         - authorName
@@ -673,6 +721,10 @@ components:
         campaignPhase:
           type: string
         contentMode:
+          type: string
+        brandVoice:
+          type: string
+        brandVoiceCustomInstructions:
           type: string
 
     ManuscriptUploadRequest:
@@ -794,6 +846,57 @@ components:
         - isPublished
         - createdAt
         - updatedAt
+
+    ContentMemory:
+      type: object
+      properties:
+        totalGenerated:
+          type: integer
+        totalApproved:
+          type: integer
+        totalPublished:
+          type: integer
+        usedPlatforms:
+          type: array
+          items:
+            type: object
+            properties:
+              platform:
+                type: string
+              count:
+                type: integer
+            required: [platform, count]
+        usedTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              contentType:
+                type: string
+              count:
+                type: integer
+            required: [contentType, count]
+        recentHooks:
+          type: array
+          items:
+            type: string
+        recentTopics:
+          type: array
+          items:
+            type: string
+        usedCtAs:
+          type: array
+          items:
+            type: string
+      required:
+        - totalGenerated
+        - totalApproved
+        - totalPublished
+        - usedPlatforms
+        - usedTypes
+        - recentHooks
+        - recentTopics
+        - usedCtAs
 
     ContentGenerationRequest:
       type: object

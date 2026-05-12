@@ -1,0 +1,110 @@
+Add the next core product features: Content Memory, Brand Voice, Blog Repurposing, and Export Tools.
+
+Do not redesign the whole app.
+Do not remove existing functionality.
+Keep the app responsive across phones, tablets, laptops, and desktops.
+
+1. Content Memory
+The app should remember previously generated content for each book project.
+
+Add logic to avoid repeating:
+- the same hooks
+- the same titles
+- the same scriptures
+- the same CTAs
+- the same post structure
+- the same phrases
+- the same devotional angles
+
+Add a “Content Memory” section for each book showing:
+- recently generated hooks
+- used topics
+- used scriptures
+- used CTAs
+- used platforms
+- used content categories
+
+When generating new content, use Content Memory to create fresh variations.
+
+2. Brand Voice
+Add a Brand Voice section for each author/book project.
+
+Allow users to choose or create a writing voice:
+- Bold and direct
+- Warm and personal
+- Inspirational
+- Teaching-focused
+- Storytelling
+- Devotional
+- Professional
+- Sales-focused
+- Custom voice
+
+Allow users to enter custom instructions:
+- words to use
+- words to avoid
+- tone preferences
+- audience style
+- faith-based language level if applicable
+
+Generated content should follow the selected brand voice.
+
+3. Blog Repurposing Engine
+When a blog is generated, add a “Repurpose This Blog” button.
+
+From one blog, generate:
+- 10 social posts
+- 5 quote graphics
+- 3 email/newsletter versions
+- 3 short video scripts
+- 3 carousel outlines
+- 3 reflection questions
+- 1 devotional version if Faith-Based mode is selected
+
+Allow users to save all repurposed content to the content library and calendar.
+
+4. Copy, Download, and Export Tools
+Every generated content item should have:
+- Copy button
+- Download button
+- Edit button
+- Save button
+- Approve button
+
+Add export options:
+- Download as TXT
+- Download as DOCX
+- Download as PDF
+- Download as CSV
+- Copy to clipboard
+- Export selected content
+- Export all content for a book project
+
+Exports should include:
+- title
+- platform
+- content type
+- caption/body
+- hashtags
+- CTA
+- scheduled date if available
+- campaign/category
+- notes
+
+Make downloads work on:
+- iPhone
+- Android
+- iPad
+- desktop/laptop browsers
+
+5. Device Compatibility
+Make sure copy, download, export, and editing work smoothly on:
+- mobile phones
+- tablets
+- laptops
+- desktop monitors
+
+Use mobile-friendly buttons, clean file download behavior, responsive modals, and simple export menus.
+
+Most important:
+The author should be able to generate content, edit it, copy it, download it, export it, and reuse it easily across all devices.

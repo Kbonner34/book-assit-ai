@@ -22,4 +22,6 @@ export interface BookUpdate {
   manuscriptUrl?: string;
   campaignPhase?: string;
   contentMode?: string;
+  brandVoice?: string;
+  brandVoiceCustomInstructions?: string;
 }
