@@ -1,0 +1,119 @@
+Improve context intelligence and natural writing flow.
+
+Current issue:
+Some generated blogs/posts still feel stitched together or overly template-based.
+
+Problems include:
+- placeholder fragments like [specific gap from book]
+- repeated blurbs
+- repeated phrases
+- awkward transitions
+- over-injected keywords
+- sections that feel disconnected
+- repetitive references to the same book summary
+- content that sounds assembled instead of naturally written
+
+Do not redesign the app.
+Focus on improving AI context assembly and writing cohesion.
+
+1. Remove placeholder generation
+The AI should never output unfinished placeholders such as:
+- [insert quote]
+- [specific gap from book]
+- [add scripture]
+- [example story]
+
+If context is missing:
+- intelligently infer
+- rewrite around missing data
+- or omit the section gracefully
+
+Never expose placeholder text to users.
+
+2. Improve context synthesis
+Instead of repeatedly inserting the same book blurb or summary:
+- synthesize ideas naturally
+- vary references
+- paraphrase concepts
+- pull different manuscript insights
+- rotate emotional angles
+- avoid obvious reuse
+
+3. Improve transitions
+Make sections flow naturally.
+
+Avoid:
+- abrupt topic jumps
+- repetitive section openers
+- robotic transitions
+- overly formal structure
+
+Use smoother:
+- narrative transitions
+- conversational flow
+- emotional continuity
+- storytelling progression
+
+4. Reduce over-template behavior
+Content should feel authored, not assembled.
+
+Reduce:
+- obvious formulas
+- repetitive formatting
+- predictable paragraph structures
+- repetitive CTA placement
+- repeated “This book is about...”
+
+Add more:
+- natural observations
+- emotional nuance
+- audience empathy
+- insight-driven commentary
+- varied cadence
+- sentence length variation
+
+5. Improve manuscript intelligence
+When manuscript analysis exists:
+- pull deeper concepts
+- reference different themes
+- rotate supporting ideas
+- avoid repeatedly using the same extracted quote or blurb
+
+If manuscript analysis is weak:
+- rely more on audience pain points and topic context.
+
+6. Improve keyword integration
+Keywords should feel natural and not stuffed.
+
+Use:
+- semantic variations
+- natural language phrasing
+- contextual SEO
+instead of exact repetitive insertion.
+
+7. Add “Naturalness Pass”
+Before final output:
+run a cleanup/refinement pass that:
+- removes awkward repetition
+- smooths transitions
+- improves readability
+- humanizes tone
+- removes robotic phrasing
+- reduces obvious AI patterns
+
+8. Improve emotional realism
+Content should feel:
+- thoughtful
+- human
+- emotionally aware
+- experience-based
+- conversational when appropriate
+
+Avoid sounding:
+- overly corporate
+- overly generic
+- overly polished
+- emotionally flat
+
+Most important:
+Generated content should feel like it was thoughtfully written by a real author with insight and lived experience — not assembled from reusable AI blocks.

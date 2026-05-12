@@ -473,6 +473,93 @@ export function addToHistory(
   return history.slice(-10); // keep last 10
 }
 
+// ─── Writing Quality Helpers ──────────────────────────────────────────────────
+
+/**
+ * Remove all bracket placeholders from generated text and clean up residual
+ * whitespace, robotic transitions, and AI-isms before showing to the user.
+ */
+export function naturalPass(text: string): string {
+  // Keep structural script markers [HOOK], [CTA], etc. — remove content placeholders
+  const structuralMarkers = /^(HOOK|CTA|BUILD|SCENE|VALUE|STORY|REVEAL|VO|B-ROLL|CUT TO|TITLE CARD|END CARD|TALKING HEAD|SCENE IDEA)/i;
+  let result = text.replace(/\[([^\]\n]{1,80})\]/g, (match, inner) => {
+    return structuralMarkers.test(inner.trim()) ? match : "";
+  });
+
+  // Remove lines that became empty after placeholder removal
+  result = result
+    .split("\n")
+    .map(line => line.trim() === "" ? "" : line)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
+
+  // Smooth out robotic openers and AI-isms
+  result = result
+    .replace(/In today's fast-paced world,?\s*/gi, "Right now, ")
+    .replace(/Now more than ever,?\s*/gi, "")
+    .replace(/It('s| is) important to note that\s*/gi, "")
+    .replace(/It goes without saying that\s*/gi, "")
+    .replace(/As we (all )?know,?\s*/gi, "")
+    .replace(/I am pleased to announce\b/gi, "I'm sharing")
+    .replace(/\bNow available\b/gi, "Out now")
+    .replace(/\bdelve into\b/gi, "explore")
+    .replace(/\bleverage\b/gi, "use")
+    .replace(/\bgame-changer\b/gi, "real difference")
+    .replace(/\btransformative journey\b/gi, "real change")
+    .replace(/\bsynergy\b/gi, "connection")
+    .replace(/\bparadigm shift\b/gi, "shift")
+    .replace(/\bunlock your potential\b/gi, "do the work you know you need to do")
+    .replace(/\bmust-read\b/gi, "worth your time");
+
+  return result.trim();
+}
+
+/**
+ * Return the book's core idea in a varied way — avoid repeating the same
+ * blurb string multiple times in one piece of content.
+ */
+function varyBlurb(ctx: ContentCtx, variant: number): string {
+  const b = ctx.blurb || "";
+  const d = ctx.description && ctx.description !== b ? ctx.description : "";
+  const kw = ctx.keywords[0] || "";
+  const audience = ctx.audience;
+  const title = ctx.title;
+
+  const pool = [
+    b,
+    d || `"${title}" gives ${audience} specific language for the shift they've been trying to make — without the theory that usually gets in the way.`,
+    `The work in "${title}" isn't abstract. It's the kind of honest that actually holds when things get difficult.`,
+    `For ${audience} who've been circling the same questions: "${title}" was written for that exact season.`,
+    kw ? `At its core, "${title}" is about ${kw} — and what it actually takes to move forward when the usual approaches haven't held.` : b,
+  ].filter(Boolean);
+
+  return pool[variant % pool.length];
+}
+
+/**
+ * Derive a specific insight from book context — used in place of placeholders
+ * like [specific gap from book] or [the thing most books skip over].
+ */
+function synthesizeInsight(ctx: ContentCtx, angle: "gap" | "solution" | "resistance" | "action" | "truth"): string {
+  const kw1 = ctx.keywords[0] || ctx.audience;
+  const kw2 = ctx.keywords[1] || "this work";
+  const audience = ctx.audience;
+  const title = ctx.title;
+
+  switch (angle) {
+    case "gap":
+      return `Most content in the ${kw1} space tells ${audience} what to do. What it rarely gives them is language for the moment before — when they know something needs to change but can't quite name what it is. That's the gap "${title}" was built to close.`;
+    case "solution":
+      return `What the "${title}" framework offers isn't another set of steps. It's a way of seeing your situation clearly enough that the right move becomes obvious — rather than something you have to argue yourself into.`;
+    case "resistance":
+      return `The hardest part of any real change isn't the action. It's the moment before, when you're deciding whether to trust what you've been observing — or keep deferring to the version of events that's kept you comfortable. ${audience} know this feeling better than most.`;
+    case "action":
+      return `Name the real pattern — not the symptom you've been managing.\n→ Separate what you know from the story you've been telling about it.\n→ Take the smallest possible honest action before the end of this week. Not because it solves everything — because it proves to you that movement is possible.`;
+    case "truth":
+      return `The ${audience} who actually moved forward weren't the most talented or the most resourced. They were the ones willing to name what wasn't working — and stop defending why it made sense to stay. That's a different kind of courage. "${title}" was written for it.`;
+  }
+}
+
 // ─── Generation Engine ────────────────────────────────────────────────────────
 
 export function generateContent(
@@ -486,7 +573,10 @@ export function generateContent(
 ): GeneratedContent | null {
   const ctx = buildContext(book, mode, topic, category);
   const fn = GENERATORS[platform]?.[contentType] ?? GENERATORS["_default"]?.[contentType] ?? fallbackGenerator;
-  return fn(ctx, seed);
+  const result = fn(ctx, seed);
+  if (!result) return null;
+  // Apply naturalness pass to all generated content
+  return { ...result, body: naturalPass(result.body) };
 }
 
 type GenFn = (ctx: ContentCtx, seed: number) => GeneratedContent;
@@ -634,8 +724,8 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
       };
     },
 
-    teaching_point: (ctx, _seed) => ({
-      body: `A lesson from "${ctx.title}" that I keep sharing privately — so I'm putting it here:\n\n${ctx.blurb}\n\nThe practical shift:\n1. Identify the pattern — not the symptom\n2. Name it without defending it\n3. Take the smallest possible honest action today\n\nShare this with one person in your network who'd find it useful.`,
+    teaching_point: (ctx, seed) => ({
+      body: `A teaching from "${ctx.title}" I keep sharing in private conversations — putting it here now:\n\n${synthesizeInsight(ctx, "gap")}\n\nThe practical shift:\n1. Identify the pattern — not the symptom you've been managing\n2. Name it out loud, without defending why it makes sense\n3. Take the smallest honest action today — before you've fully figured out the rest\n\nShare this with one ${ctx.audience} in your network who needs to hear it.`,
       hashtags: buildTags(ctx, ["FacebookWisdom", "BookLesson"]),
       cta: "Share this with someone who needs it.", score: 80, format: "text_post",
     }),
@@ -647,13 +737,13 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
     }),
 
     behind_the_book: (ctx, _seed) => ({
-      body: `I want to be transparent about what writing "${ctx.title}" actually cost me.\n\nIt asked me to revisit things I'd carefully filed away. To be public about things I'd kept private for years.\n\nI'm glad I did.\n\n${ctx.blurb}\n\nIf it sounds like your kind of reading: ${ctx.link}`,
+      body: `I want to be transparent about what writing "${ctx.title}" actually cost me.\n\nIt asked me to revisit things I'd carefully filed away. To go public about things I'd kept private for years.\n\nI'm glad I did. Not because it was comfortable — it wasn't — but because the ${ctx.audience} who've read it keep telling me: this is the one that named it.\n\nIf it sounds like your kind of reading: ${ctx.link}`,
       hashtags: buildTags(ctx, ["AuthorStory", "BehindTheBook"]),
       cta: "Follow for more from the book.", score: 84, format: "text_post",
     }),
 
     announcement: (ctx, _seed) => ({
-      body: `"${ctx.title}" is officially here — and I want this community to be the first to know.\n\n${ctx.blurb}\n\nFor every ${ctx.audience} who has been waiting for a book that really understands where you are: this is it.\n\nOrder: ${ctx.link}`,
+      body: `"${ctx.title}" is officially here — and I wanted this community to know first.\n\nThis is a book for ${ctx.audience} who are done with advice that almost applies. It was written specifically to name the thing most books keep talking around.\n\nNo filler. No theory that doesn't hold. Just the honest version of what I've seen work.\n\nOrder: ${ctx.link}`,
       hashtags: buildTags(ctx, ["BookLaunch", "NewBook"]),
       cta: "Order and share with your community.", score: 82, format: "text_post",
     }),
@@ -676,13 +766,13 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
     },
 
     teaching_point: (ctx, _seed) => ({
-      body: `3 counterintuitive lessons from "${ctx.title}" that apply directly to how ${ctx.audience} grow:\n\n1. Your most unconventional experience is your most compelling differentiator — not your credentials\n2. Clarity is a discipline, not a personality trait — it requires specific practice\n3. The gap between knowing and doing is bridged by accountability, not by gathering more information\n\n${ctx.blurb}\n\nWhich of these sits uncomfortably with you? That's usually the one worth sitting with.`,
+      body: `3 counterintuitive lessons from "${ctx.title}" that apply directly to how ${ctx.audience} grow:\n\n1. Your most unconventional experience is your most compelling differentiator — not your credentials or your polish\n2. Clarity is a discipline, not a personality trait. It requires deliberate practice, not just intention\n3. The gap between knowing and doing isn't closed by more information — it's closed by honesty about what you've been avoiding\n\nWhich of these sits uncomfortably? That's usually the one worth the most time.`,
       hashtags: buildTags(ctx, ["ProfessionalGrowth", "Leadership", "ThoughtLeadership"]),
       cta: "Save this and share the lesson that resonated.", score: 91, format: "text_post",
     }),
 
     behind_the_book: (ctx, _seed) => ({
-      body: `I want to be transparent about the research behind "${ctx.title}"\n\nI spent two years talking to ${ctx.audience} before I wrote a single chapter.\n\nNot because I wanted data. Because I wanted to understand the problem well enough to describe it in a way that finally felt true.\n\n${ctx.blurb}\n\n${ctx.link}`,
+      body: `I want to be transparent about the research behind "${ctx.title}".\n\nI spent two years in conversation with ${ctx.audience} before I wrote a single chapter.\n\nNot because I wanted data. Because I wanted to understand the problem well enough to describe it in a way that finally felt true — not just accurate.\n\nThere's a difference. Most professional content lands on accurate. I was after something more useful than that.\n\n${ctx.link}`,
       hashtags: buildTags(ctx, ["AuthorJourney", "ResearchBehindTheBook"]),
       cta: "Follow for more context on the ideas behind the book.", score: 89, format: "text_post",
     }),
@@ -763,7 +853,7 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
     },
 
     storytelling: (ctx, _seed) => ({
-      body: `[HOOK — text on screen while talking]\n"The chapter that almost broke me writing '${ctx.title}'."\n\n[STORY — conversational, walking or at desk]\nI wrote it, deleted it, rewrote it three times. It felt like too much.\n\nMy editor read it and said: "This is the one."\n\n[REVEAL]\n${ctx.blurb}\n\n[CTA]\nLink in bio. You've been asking about this book. This is why I wrote it.`,
+      body: `[HOOK — text on screen while talking]\n"The chapter that almost broke me writing '${ctx.title}'."\n\n[STORY — conversational, walking or at desk]\nI wrote it, deleted it, rewrote it three times. It felt like too much. Like I was saying the part out loud that I'd spent years keeping internal.\n\nMy editor read it and said: "This is the one. Don't cut it."\n\n[REVEAL — slower, direct to camera]\nShe was right. That chapter is the most-quoted part of the whole book. Because it named something ${ctx.audience} knew but hadn't had language for.\n\nThat's the whole point of "${ctx.title}". Not to tell you something new. To give you words for what you already know.\n\n[CTA]\nLink in bio. You've been asking about this book. This is why I wrote it.`,
       hashtags: buildTags(ctx, ["BookTok", "AuthorStory", "FYP"]),
       cta: "Link in bio.", score: 93, format: "reel",
     }),
@@ -771,7 +861,7 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
 
   "YouTube Shorts": {
     script: (ctx, _seed) => ({
-      body: `[TITLE CARD — bold text on screen]\n"Why ${ctx.audience} need '${ctx.title}'"\n\n[VO — warm, direct]\n"${ctx.author} didn't write this book to build a platform. She wrote it because no one else had written it yet."\n\n[B-ROLL — book cover, author reading]\n\n[VO]\n"${ctx.blurb}"\n\n[CUT TO — testimonial style, no cuts]\n\n[VO]\n"If you're a ${ctx.audience} who has been circling the same question for too long — this is the one."\n\n[END CARD]\n"${ctx.title}" — Order at ${ctx.link}`,
+      body: `[TITLE CARD — bold text on screen]\n"Why ${ctx.audience} keep talking about '${ctx.title}'"\n\n[VO — warm, direct]\n"${ctx.author} didn't write this book to build a platform. ${ctx.author} wrote it because no one else had written this version of it yet — the honest one."\n\n[B-ROLL — book cover, author at desk or reading]\n\n[VO]\n"${synthesizeInsight(ctx, "gap")}"\n\n[CUT TO — direct to camera, conversational]\n\n[VO]\n"${synthesizeInsight(ctx, "truth")}"\n\n[END CARD]\n"${ctx.title}" by ${ctx.author} — Order at ${ctx.link}`,
       hashtags: buildTags(ctx, ["YouTubeShorts", "BookRecommendation", "ShortForm"]),
       cta: "Link below.", score: 86, format: "short_form_video",
     }),
@@ -780,9 +870,11 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
   Pinterest: {
     post: (ctx, seed) => {
       const variants: string[] = [
-        `"${ctx.title}" by ${ctx.author} — the book ${ctx.audience} keep recommending to each other.\n\n${ctx.blurb}\n\nSave this pin for when you're ready.`,
+        `"${ctx.title}" by ${ctx.author}\n\nThe book ${ctx.audience} keep pressing into each other's hands.\n\nNot because it's the most polished — because it's the most honest.\n\n${ctx.genre} | For ${ctx.audience} who are ready to stop circling\n\nSave this for when you need it.`,
 
-        `Books that actually change how you think: "${ctx.title}" by ${ctx.author}.\n\n${ctx.genre} | Written for ${ctx.audience}\n\n${ctx.blurb}\n\nOrder at ${ctx.link}`,
+        `Books that actually change how you see things: "${ctx.title}" by ${ctx.author}.\n\n${ctx.genre} | Written for ${ctx.audience}\n\n${synthesizeInsight(ctx, "gap")}\n\nOrder at ${ctx.link}`,
+
+        `If you're a ${ctx.audience} looking for a book that doesn't talk around the hard parts:\n\n"${ctx.title}" by ${ctx.author}\n\n${varyBlurb(ctx, 3)}\n\nSave this pin. Come back when you're ready.`,
       ];
       return {
         body: pick(variants, seed),
@@ -796,10 +888,13 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
   _default: {
     newsletter: (ctx, seed) => {
       const topic = ctx.topic || "something worth sitting with this week";
+      const kw1 = ctx.keywords[0] || ctx.audience;
       const variants: string[] = [
-        `Subject: ${ctx.topic ? `On ${ctx.topic}` : `A note from ${ctx.author}`}\n\nHey,\n\nI want to share something this week — a theme from "${ctx.title}" that keeps coming up in conversations.\n\n${ctx.blurb}\n\nIf that resonates, the book goes much deeper: ${ctx.link}\n\nReply and tell me what hit closest.\n\n${ctx.author}`,
+        `Subject: ${ctx.topic ? `On ${ctx.topic}` : `Something I keep coming back to`}\n\nHey,\n\nI've been in a lot of conversations with ${ctx.audience} lately, and something keeps surfacing.\n\n${synthesizeInsight(ctx, "gap")}\n\nI wrote "${ctx.title}" because I couldn't find a book that dealt with this directly. Everything I found either oversimplified it or talked around it.\n\nIf you're in the middle of this right now — the link is ${ctx.link}. Reply and let me know what's resonating.\n\n${ctx.author}`,
 
-        `Subject: The thing I don't say enough\n\nHey,\n\nSomething that's been on my mind as I talk to ${ctx.audience} this week:\n\n${ctx.blurb}\n\nThis is the thread that runs through "${ctx.title}". If you haven't read it yet, or you know someone who should: ${ctx.link}\n\nAs always, I read every reply.\n\n${ctx.author}`,
+        `Subject: The honest version\n\nHey,\n\nI want to try something different this week — no framework, no numbered list.\n\nJust the thing I keep saying in private that I don't say loudly enough:\n\n${synthesizeInsight(ctx, "resistance")}\n\nThat's what I was trying to write about in "${ctx.title}". Whether I got there — I'd love to know. Reply and tell me.\n\nAnd if you haven't read it yet: ${ctx.link}\n\n${ctx.author}`,
+
+        `Subject: For ${ctx.audience} who are done waiting\n\nHey,\n\nQuick note this week.\n\nI've been thinking about what actually separates the ${ctx.audience} who move forward from the ones who stay in the same loop. It's not talent. It's not timing.\n\n${synthesizeInsight(ctx, "truth")}\n\n"${ctx.title}" is built around that observation. If you know someone who needs to hear this: ${ctx.link}\n\nAs always, I read every reply.\n\n${ctx.author}`,
       ];
       return {
         body: pick(variants, seed),
@@ -812,18 +907,137 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
     blog_post: (ctx, seed) => {
       const topic = ctx.topic || `What ${ctx.audience} Need to Know — and Why Most Advice Gets It Wrong`;
       const kws = ctx.keywords.slice(0, 4).join(", ");
+      const kw1 = ctx.keywords[0] || ctx.audience;
+
+      const introVariants = [
+        `Something shifted in the way I talk about ${kw1 || topic} after I finished writing "${ctx.title}".\n\nNot because the research changed. Because I finally had language for what I'd been observing — and watching other ${ctx.audience} try to navigate — for years.\n\nThis post is my attempt to share the clearest version of that.`,
+
+        `Here's what I've stopped believing about ${topic}:\n\nThat more information is the answer.\n\n${ctx.audience} don't struggle because they lack knowledge. They struggle because the frameworks they've been given don't actually fit their situation. This post is about the framework that does.`,
+
+        `I wrote "${ctx.title}" after a long stretch of watching the same pattern repeat.\n\n${ctx.audience} who were smart, capable, and genuinely motivated — still stuck. Not from lack of effort, but because they were solving the wrong problem.\n\nThis post unpacks what I mean by that.`,
+      ];
+
+      const section1Variants = [
+        synthesizeInsight(ctx, "gap"),
+        `Here's the version of this conversation most people are having:\n\nWork harder. Be more consistent. Find the right strategy. Optimize your approach.\n\nIt's not bad advice. It's just advice built for a different problem than the one most ${ctx.audience} are actually dealing with. The issue isn't effort. It's clarity — specifically, clarity about what you're actually up against.`,
+        `The conventional wisdom in the ${kw1 || ctx.audience} space tends to land on the same answer: do more, track more, optimize more. And there's a reason that advice keeps circulating — it sounds actionable.\n\nBut here's what it misses: the people who actually move forward aren't the ones who found the perfect system. They're the ones who finally named what was actually in the way.`,
+      ];
+
+      const section2Variants = [
+        synthesizeInsight(ctx, "solution"),
+        `What I've seen work — and this surprised me when I first noticed it — isn't a technique. It's a decision.\n\nThe ${ctx.audience} who shifted weren't following a better playbook. They were finally willing to be honest about what wasn't working and stop defending why it made sense.\n\nThat's the starting point that "${ctx.title}" was built around.`,
+        synthesizeInsight(ctx, "truth"),
+      ];
+
+      const section3Variants = [
+        synthesizeInsight(ctx, "action"),
+        `Start here:\n→ Write down the thing you keep circling without directly addressing. That's your real obstacle — not the symptom you've been managing.\n→ Ask: "What would I do if I knew the answer was yes?" Notice the resistance that surfaces.\n→ Take one specific, honest action today. Not because it solves everything — because movement changes your relationship to the problem.`,
+        `Three shifts worth making this week:\n\nFirst: stop trying to resolve the symptom and name the pattern underneath it. The symptom is what you've been managing. The pattern is what created it.\n\nSecond: give yourself permission to say out loud the thing you've been keeping internal. Unspoken clarity is still confusion.\n\nThird: act on what you already know. You probably know more than you've let yourself use.`,
+      ];
+
+      const v = seed % 3;
+      const body = [
+        `TITLE: ${topic}`,
+        `SEO TITLE: ${topic} | ${ctx.author}`,
+        `META DESCRIPTION: ${ctx.author}, author of "${ctx.title}", writes for ${ctx.audience} who are ready for something more honest than the usual advice. This post covers ${kw1 || topic} in specific, usable terms.`,
+        ``,
+        `INTRO:`,
+        introVariants[v],
+        ``,
+        `---`,
+        ``,
+        `SECTION 1: Why the usual advice isn't landing`,
+        section1Variants[v],
+        ``,
+        `---`,
+        ``,
+        `SECTION 2: What actually changes things`,
+        section2Variants[v],
+        ``,
+        `---`,
+        ``,
+        `SECTION 3: Where to start`,
+        section3Variants[v],
+        ``,
+        `---`,
+        ``,
+        `KEY TAKEAWAY:`,
+        `The path forward rarely looks the way you imagined. But it always starts with the question you've been avoiding asking — and the honesty to sit with the real answer.`,
+        ``,
+        `---`,
+        ``,
+        `CTA:`,
+        `If this hit close, "${ctx.title}" goes deeper. It's the full map — the tools, the stories, and the specific language that dozens of ${ctx.audience} have used to actually move.\n\nOrder at ${ctx.link}.`,
+        ``,
+        `KEYWORDS: ${kws || ctx.audience}`,
+      ].join("\n");
+
       return {
-        body: `TITLE: ${topic}\n\nSEO TITLE: ${topic} | ${ctx.author}\n\nMETA DESCRIPTION: ${ctx.author}, author of "${ctx.title}", shares specific, honest insights on ${topic} — written for ${ctx.audience} who are ready for real answers.\n\nINTRO:\nHere's something most books about this topic won't tell you:\n\nThe problem isn't that ${ctx.audience} don't have enough information. The problem is they're using the wrong framework to interpret what they already know.\n\n${ctx.blurb}\n\nIn this post, I want to be more specific than usual.\n\n---\n\nSECTION 1: What the conventional wisdom gets wrong\nMost of what gets passed around in the ${ctx.audience} space sounds sensible. It's not wrong, exactly. It just doesn't account for the real complexity of what you're dealing with.\n\nHere's the gap: [specific gap from book]\n\n---\n\nSECTION 2: What I've seen work (and why it's less obvious than it looks)\nAfter working on "${ctx.title}" and talking to hundreds of ${ctx.audience}, a pattern emerged.\n\n${ctx.blurb}\n\nThe people who actually moved forward weren't the most talented or the most resourced. They were the most honest about what wasn't working.\n\n---\n\nSECTION 3: Three things you can apply today\n→ Name the real pattern — not the symptom you've been managing\n→ Ask yourself: "What would I do if I knew I couldn't fail?" — then notice what you're afraid to say out loud\n→ Take the smallest possible honest action before the end of this week\n\n---\n\nKEY TAKEAWAY:\nThe path forward rarely looks the way you imagined. But it always starts with the question you've been avoiding asking.\n\n---\n\nCTA:\nIf this resonated, "${ctx.title}" goes much deeper — with the specific tools, stories, and frameworks that helped me and dozens of ${ctx.audience} actually use this.\n\nOrder at ${ctx.link}.\n\nKEYWORDS: ${kws || ctx.audience}`,
+        body,
         hashtags: buildTags(ctx, ["BlogPost", "AuthorBlog"]),
-        cta: `Read the full post and order "${ctx.title}" at ${ctx.link}`,
+        cta: `Order "${ctx.title}" at ${ctx.link}`,
         score: 88, format: "blog",
       };
     },
 
     carousel_outline: (ctx, seed) => {
       const topic = ctx.topic || `What "${ctx.title}" is really about`;
+      const kw1 = ctx.keywords[0] || ctx.audience;
+      const v = seed % 3;
+
+      const insight1Variants = [
+        `Most ${ctx.audience} aren't stuck because they're not trying hard enough. They're stuck because they've been naming the wrong problem — and every solution built on a wrong diagnosis just makes the pattern worse.`,
+        `The thing that looks like a motivation problem is almost always a clarity problem. You can't sustain effort toward something you haven't honestly defined.`,
+        `Pushing harder on the wrong strategy doesn't accelerate progress — it deepens the rut. The first shift is diagnostic: what are you actually dealing with?`,
+      ];
+
+      const insight2Variants = [
+        `What actually works isn't more discipline or a better system. It's the willingness to be honest — with yourself, out loud — about what you've been avoiding naming. That moment of honesty is where real movement begins.`,
+        `The uncomfortable truth: the solution you've been looking for has been visible the whole time. What's kept it out of reach isn't information. It's the story you've been telling about why that particular move isn't available to you.`,
+        `Every ${ctx.audience} I've talked to who actually moved forward said the same thing afterward: "I knew. I just wasn't ready to say it out loud." That readiness is a decision, not a feeling.`,
+      ];
+
+      const insight3Variants = [
+        `Name the real obstacle — not the symptom. Ask: what would I do if I weren't afraid of the answer? Take that action today. Not because it solves everything. Because it proves that movement is possible.`,
+        `One honest conversation you've been postponing. One decision you've been making by not making it. One thing you already know that you haven't let yourself act on yet. That's your starting point.`,
+        `The smallest honest action beats the largest well-planned one that stays in your head. Start there — with what you already know, even if it's incomplete.`,
+      ];
+
+      const takeawayVariants = [
+        varyBlurb(ctx, 2),
+        `The path forward doesn't require more information. It requires more honesty about what the information you already have is actually telling you.`,
+        `"${ctx.title}" was written for the ${ctx.audience} who are done with advice that almost fits — and ready for something that actually does.`,
+      ];
+
+      const body = [
+        `CAROUSEL: ${topic}`,
+        ``,
+        `Slide 1 (Cover):`,
+        `"${topic}"`,
+        `From "${ctx.title}" — ${ctx.author}`,
+        ``,
+        `Slide 2: The real problem`,
+        insight1Variants[v],
+        ``,
+        `Slide 3: Insight 1 — Name it precisely`,
+        insight2Variants[v],
+        ``,
+        `Slide 4: Insight 2 — The shift no one talks about`,
+        insight3Variants[v],
+        ``,
+        `Slide 5: Insight 3 — What changes everything`,
+        synthesizeInsight(ctx, "resistance"),
+        ``,
+        `Slide 6: The real takeaway`,
+        takeawayVariants[v],
+        ``,
+        `Slide 7 (CTA):`,
+        `Get the full story. "${ctx.title}" — ${ctx.link}`,
+        `Save this. Share it with one ${ctx.audience} who needs it.`,
+      ].join("\n");
+
       return {
-        body: `CAROUSEL: ${topic}\n\nSlide 1 (Cover):\n"${topic}"\nFrom "${ctx.title}" — ${ctx.author}\n\nSlide 2: The real problem\n"Most ${ctx.audience} aren't stuck because they're not trying. They're stuck because they've been solving the wrong problem."\n\nSlide 3: Insight 1 — Name it precisely\n[The first thing that has to shift — specific and direct]\n\nSlide 4: Insight 2 — The uncomfortable truth\n[The thing most books skip over]\n\nSlide 5: Insight 3 — The practical shift\n[Concrete, doable, specific action]\n\nSlide 6: The real takeaway\n"${ctx.blurb}"\n\nSlide 7 (CTA):\nGet the full story. "${ctx.title}" — ${ctx.link}\nSave this. Share it with one ${ctx.audience} who needs it.`,
+        body,
         hashtags: buildTags(ctx, ["Carousel", "AuthorInsights", "BookWisdom"]),
         cta: "Save this carousel.",
         score: 83, format: "carousel",
@@ -843,28 +1057,46 @@ const GENERATORS: Record<string, Record<string, GenFn>> = {
       };
     },
 
-    devotional: (ctx, _seed) => {
+    devotional: (ctx, seed) => {
       const scripture = FAITH_SCRIPTURES[Math.floor(Math.random() * FAITH_SCRIPTURES.length)];
+      const kw1 = ctx.keywords[0] || "purpose";
+      const teachingVariants = [
+        `As ${ctx.audience}, we're often asked to lead before we feel ready, to speak before we feel certain, and to move before we can see the whole path.\n\nBut faith has never required complete clarity before the first step. It requires honesty — about where we are, what we're carrying, and what we've been afraid to bring into the light.\n\nThe themes in "${ctx.title}" return to this again and again: that the clarity we're looking for tends to come through the steps we've been hesitating to take, not before them.`,
+        `There's a version of obedience that looks like waiting — and a version that looks like avoidance. They can feel identical from the inside.\n\nOne of the threads I kept returning to in "${ctx.title}" is how ${ctx.audience} learn to tell the difference. The answer, more often than not, isn't found in more prayer or more discernment. It's found in more honesty — about what we already know, and what we've been reluctant to act on.\n\nGod tends to honor the honest step, even when it's incomplete.`,
+        `What does it mean to walk in truth when the path isn't clear?\n\nFor ${ctx.audience}, this question shows up constantly — in leadership, in relationships, in the quiet moments when you know something needs to change and you're not sure you're ready.\n\nThe invitation in "${ctx.title}" is not to manufacture certainty. It's to act faithfully on what you already know — and trust that the next thing will become visible once you move.`,
+      ];
       return {
-        body: `DEVOTIONAL: Walking in Truth\n\nScripture: ${scripture}\n\nTeaching:\n${ctx.blurb}\n\nAs ${ctx.audience}, we're often asked to lead before we feel ready, to speak before we feel certain, and to move before we can see the whole path.\n\nThis devotional draws from the themes of "${ctx.title}" to remind you: the clarity you're looking for comes through the steps you're afraid to take.\n\nReflection Questions:\n1. What has God been showing you lately that you haven't fully received yet?\n2. Where is fear disguising itself as wisdom in your life right now?\n3. Who in your community needs to hear what you've been keeping to yourself?\n\nPrayer:\nLord, give us the courage to be honest. Give us the discernment to name what we see. And give us the peace to move when you say move. Amen.\n\nFor the full book: ${ctx.link}`,
+        body: `DEVOTIONAL: Walking in Truth\n\nScripture: ${scripture}\n\nTeaching:\n${teachingVariants[seed % 3]}\n\nReflection Questions:\n1. What has God been showing you lately that you haven't fully received yet?\n2. Where is fear disguising itself as wisdom in your life right now?\n3. Who in your community needs to hear what you've been keeping to yourself?\n\nPrayer:\nLord, give us the courage to be honest. Give us the discernment to name what we see clearly. And give us the peace to move when you say move — without waiting until we feel certain. Amen.\n\nFor the full book: ${ctx.link}`,
         hashtags: buildTags(ctx, ["Devotional", "FaithContent", "ChristianAuthor"]),
         cta: "Share this with someone who needs it today.",
         score: 87, format: "devotional",
       };
     },
 
-    script: (ctx, seed) => ({
-      body: `[HOOK]\n"Here's what nobody tells ${ctx.audience} about ${ctx.topic || "this"}:"\n\n[BUILD]\n${ctx.blurb}\n\n[CTA]\n"'${ctx.title}' — link in bio. Go get it."`,
-      hashtags: buildTags(ctx, ["VideoScript", "AuthorContent"]),
-      cta: "Link in bio.", score: 80, format: "reel",
-    }),
+    script: (ctx, seed) => {
+      const topic = ctx.topic || `what most ${ctx.audience} have been told — and why it's not the full picture`;
+      const scriptVariants = [
+        `[HOOK]\n"Nobody talks about ${topic}. I'm going to."\n\n[BUILD]\nI wrote "${ctx.title}" because I was tired of the version of this conversation that sounds helpful but doesn't hold.\n\nHere's what actually changes things: ${synthesizeInsight(ctx, "solution")}\n\n[CTA]\n"${ctx.title}" — link in bio. It's the honest version.`,
+        `[HOOK]\n"Here's the thing most ${ctx.audience} get wrong about ${topic}:"\n\n[BUILD]\n${synthesizeInsight(ctx, "gap")}\n\nThat's the insight behind "${ctx.title}". Written for the ${ctx.audience} who are done circling.\n\n[CTA]\n"Link in bio. Go get it."`,
+      ];
+      return {
+        body: pick(scriptVariants, seed),
+        hashtags: buildTags(ctx, ["VideoScript", "AuthorContent"]),
+        cta: "Link in bio.", score: 80, format: "reel",
+      };
+    },
   },
 };
 
-function fallbackGenerator(ctx: ContentCtx, _seed: number): GeneratedContent {
+function fallbackGenerator(ctx: ContentCtx, seed: number): GeneratedContent {
+  const variants = [
+    `"${ctx.title}" by ${ctx.author}\n\nWritten for ${ctx.audience} who are done with advice that almost fits.\n\n${synthesizeInsight(ctx, "gap")}\n\nOrder: ${ctx.link}`,
+    `If you're a ${ctx.audience} who's been looking for the honest version of this conversation — "${ctx.title}" by ${ctx.author} was written for that.\n\n${varyBlurb(ctx, 1)}\n\nOrder here: ${ctx.link}`,
+    `"${ctx.title}" — ${ctx.author}\n\n${synthesizeInsight(ctx, "truth")}\n\nGet your copy: ${ctx.link}`,
+  ];
   return {
-    body: `"${ctx.title}" by ${ctx.author} — written specifically for ${ctx.audience} who are ready for what's next.\n\n${ctx.blurb}\n\nOrder here: ${ctx.link}`,
-    hashtags: buildTags(ctx, ["MustRead", "BookRecommendation"]),
+    body: pick(variants, seed),
+    hashtags: buildTags(ctx, ["BookRecommendation", "AuthorLife"]),
     cta: "Order your copy today.", score: 65, format: "text_post",
   };
 }
