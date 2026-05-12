@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "D3jEbT2_l6DM9ZTq5SUXr"
+uri = "file://artifacts/book-assist/src/assets/hero-bg.png"
+type = "image"
+title = "author studio workspace with book"

@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Book Assist AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: books
+    description: Book project operations
+  - name: manuscript
+    description: Manuscript upload and analysis
+  - name: content
+    description: Generated content operations
+  - name: devotionals
+    description: Devotional content operations
+  - name: optimization
+    description: Book and content optimization
+  - name: calendar
+    description: Content calendar operations
+  - name: dashboard
+    description: Dashboard summary operations
+  - name: storage
+    description: File storage operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,498 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List all book projects for the authenticated user
+      responses:
+        "200":
+          description: List of book projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+    post:
+      operationId: createBook
+      tags: [books]
+      summary: Create a new book project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "201":
+          description: Book project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get a specific book project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Book project details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Book not found
+    patch:
+      operationId: updateBook
+      tags: [books]
+      summary: Update a book project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdate"
+      responses:
+        "200":
+          description: Updated book project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+    delete:
+      operationId: deleteBook
+      tags: [books]
+      summary: Delete a book project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /books/{id}/manuscript/upload-url:
+    post:
+      operationId: requestManuscriptUploadUrl
+      tags: [manuscript]
+      summary: Request a presigned URL for manuscript upload
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManuscriptUploadRequest"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManuscriptUploadResponse"
+
+  /books/{id}/manuscript/analyze:
+    post:
+      operationId: analyzeManuscript
+      tags: [manuscript]
+      summary: Trigger AI analysis of the uploaded manuscript
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "202":
+          description: Analysis started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisStatus"
+
+  /books/{id}/analysis:
+    get:
+      operationId: getAnalysis
+      tags: [manuscript]
+      summary: Get manuscript analysis results
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManuscriptAnalysis"
+
+  /books/{id}/content:
+    get:
+      operationId: listContent
+      tags: [content]
+      summary: List generated content items for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of content items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentItem"
+
+  /books/{id}/content/generate:
+    post:
+      operationId: generateContent
+      tags: [content]
+      summary: Generate content for a book project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentGenerationRequest"
+      responses:
+        "200":
+          description: Generated content items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}:
+    patch:
+      operationId: updateContent
+      tags: [content]
+      summary: Update a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentUpdate"
+      responses:
+        "200":
+          description: Updated content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+    delete:
+      operationId: deleteContent
+      tags: [content]
+      summary: Delete a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /content/{id}/approve:
+    post:
+      operationId: approveContent
+      tags: [content]
+      summary: Approve a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/mark-published:
+    post:
+      operationId: markContentPublished
+      tags: [content]
+      summary: Mark content as published
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}/duplicate:
+    post:
+      operationId: duplicateContent
+      tags: [content]
+      summary: Duplicate a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Duplicated content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /books/{id}/devotionals:
+    get:
+      operationId: listDevotionals
+      tags: [devotionals]
+      summary: List devotionals for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of devotionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Devotional"
+
+  /books/{id}/devotionals/generate:
+    post:
+      operationId: generateDevotionals
+      tags: [devotionals]
+      summary: Generate devotionals for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DevotionalGenerationRequest"
+      responses:
+        "200":
+          description: Generated devotionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Devotional"
+
+  /devotionals/{id}:
+    get:
+      operationId: getDevotional
+      tags: [devotionals]
+      summary: Get a specific devotional
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Devotional details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Devotional"
+    patch:
+      operationId: updateDevotional
+      tags: [devotionals]
+      summary: Update a devotional
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DevotionalUpdate"
+      responses:
+        "200":
+          description: Updated devotional
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Devotional"
+
+  /books/{id}/optimization:
+    get:
+      operationId: getOptimization
+      tags: [optimization]
+      summary: Get optimization report for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Optimization report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationReport"
+
+  /books/{id}/optimization/analyze:
+    post:
+      operationId: runOptimizationAnalysis
+      tags: [optimization]
+      summary: Run AI optimization analysis for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Optimization report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationReport"
+
+  /books/{id}/calendar:
+    get:
+      operationId: getContentCalendar
+      tags: [calendar]
+      summary: Get content calendar for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content calendar with items by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarDay"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  /storage/objects/{path}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Serve a stored object
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: File content
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +541,476 @@ components:
       required:
         - status
 
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        title:
+          type: string
+        authorName:
+          type: string
+        description:
+          type: ["string", "null"]
+        genre:
+          type: ["string", "null"]
+        targetAudience:
+          type: ["string", "null"]
+        tone:
+          type: ["string", "null"]
+        amazonLink:
+          type: ["string", "null"]
+        keywords:
+          type: ["string", "null"]
+        blurb:
+          type: ["string", "null"]
+        keyQuotes:
+          type: ["string", "null"]
+        launchDate:
+          type: ["string", "null"]
+        coverImageUrl:
+          type: ["string", "null"]
+        manuscriptUrl:
+          type: ["string", "null"]
+        manuscriptStatus:
+          type: string
+          enum: [none, uploaded, analyzing, analyzed, failed]
+        optimizationScore:
+          type: ["integer", "null"]
+        contentCount:
+          type: integer
+        devotionalCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - clerkUserId
+        - title
+        - authorName
+        - manuscriptStatus
+        - contentCount
+        - devotionalCount
+        - createdAt
+        - updatedAt
+
+    BookInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        authorName:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        genre:
+          type: string
+        targetAudience:
+          type: string
+        tone:
+          type: string
+        amazonLink:
+          type: string
+        keywords:
+          type: string
+        blurb:
+          type: string
+        keyQuotes:
+          type: string
+        launchDate:
+          type: string
+        coverImageUrl:
+          type: string
+      required:
+        - title
+        - authorName
+
+    BookUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        authorName:
+          type: string
+        description:
+          type: string
+        genre:
+          type: string
+        targetAudience:
+          type: string
+        tone:
+          type: string
+        amazonLink:
+          type: string
+        keywords:
+          type: string
+        blurb:
+          type: string
+        keyQuotes:
+          type: string
+        launchDate:
+          type: string
+        coverImageUrl:
+          type: string
+        manuscriptUrl:
+          type: string
+
+    ManuscriptUploadRequest:
+      type: object
+      properties:
+        fileName:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: integer
+      required:
+        - fileName
+        - fileType
+
+    ManuscriptUploadResponse:
+      type: object
+      properties:
+        uploadUrl:
+          type: string
+        objectPath:
+          type: string
+      required:
+        - uploadUrl
+        - objectPath
+
+    AnalysisStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+      required:
+        - status
+        - message
+
+    ManuscriptAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        chapterSummaries:
+          type: ["string", "null"]
+        powerfulQuotes:
+          type: ["string", "null"]
+        keyThemes:
+          type: ["string", "null"]
+        emotionalMoments:
+          type: ["string", "null"]
+        teachingPoints:
+          type: ["string", "null"]
+        devotionalIdeas:
+          type: ["string", "null"]
+        promotionalAngles:
+          type: ["string", "null"]
+        scriptureReferences:
+          type: ["string", "null"]
+        discussionQuestions:
+          type: ["string", "null"]
+        prayerPoints:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - bookId
+        - status
+        - createdAt
+        - updatedAt
+
+    ContentItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        contentType:
+          type: string
+        platform:
+          type: string
+        content:
+          type: string
+        hashtags:
+          type: ["string", "null"]
+        callToAction:
+          type: ["string", "null"]
+        score:
+          type: ["integer", "null"]
+        isApproved:
+          type: boolean
+        isPublished:
+          type: boolean
+        scheduledDate:
+          type: ["string", "null"]
+        recommendedFormat:
+          type: ["string", "null"]
+        calendarDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - bookId
+        - contentType
+        - platform
+        - content
+        - isApproved
+        - isPublished
+        - createdAt
+        - updatedAt
+
+    ContentGenerationRequest:
+      type: object
+      properties:
+        contentTypes:
+          type: array
+          items:
+            type: string
+        platforms:
+          type: array
+          items:
+            type: string
+        calendarDays:
+          type: integer
+          enum: [7, 14, 30, 90]
+      required:
+        - contentTypes
+
+    ContentUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+        hashtags:
+          type: string
+        callToAction:
+          type: string
+        isApproved:
+          type: boolean
+        isPublished:
+          type: boolean
+        scheduledDate:
+          type: string
+        calendarDate:
+          type: string
+
+    Devotional:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        title:
+          type: string
+        scriptureRef:
+          type: ["string", "null"]
+        teaching:
+          type: string
+        reflectionQuestions:
+          type: ["string", "null"]
+        prayer:
+          type: ["string", "null"]
+        relatedQuote:
+          type: ["string", "null"]
+        socialCaption:
+          type: ["string", "null"]
+        emailVersion:
+          type: ["string", "null"]
+        promotionalCta:
+          type: ["string", "null"]
+        weekNumber:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - bookId
+        - title
+        - teaching
+        - createdAt
+        - updatedAt
+
+    DevotionalGenerationRequest:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 1
+          maximum: 52
+        theme:
+          type: string
+      required:
+        - count
+
+    DevotionalUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        scriptureRef:
+          type: string
+        teaching:
+          type: string
+        reflectionQuestions:
+          type: string
+        prayer:
+          type: string
+        relatedQuote:
+          type: string
+        socialCaption:
+          type: string
+        emailVersion:
+          type: string
+        promotionalCta:
+          type: string
+
+    OptimizationReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        overallScore:
+          type: ["integer", "null"]
+        titleScore:
+          type: ["integer", "null"]
+        blurbScore:
+          type: ["integer", "null"]
+        keywordScore:
+          type: ["integer", "null"]
+        descriptionScore:
+          type: ["integer", "null"]
+        weaknesses:
+          type: ["string", "null"]
+        opportunities:
+          type: ["string", "null"]
+        improvements:
+          type: ["string", "null"]
+        optimizedDescription:
+          type: ["string", "null"]
+        optimizedBlurb:
+          type: ["string", "null"]
+        optimizedKeywords:
+          type: ["string", "null"]
+        optimizedBio:
+          type: ["string", "null"]
+        pressRelease:
+          type: ["string", "null"]
+        backCoverCopy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - bookId
+        - createdAt
+        - updatedAt
+
+    CalendarDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentItem"
+      required:
+        - date
+        - items
+
+    DashboardStats:
+      type: object
+      properties:
+        totalBooks:
+          type: integer
+        totalContentGenerated:
+          type: integer
+        totalDevotionals:
+          type: integer
+        totalApproved:
+          type: integer
+        totalPublished:
+          type: integer
+        averageOptimizationScore:
+          type: ["number", "null"]
+        recentBooks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        contentByPlatform:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlatformCount"
+      required:
+        - totalBooks
+        - totalContentGenerated
+        - totalDevotionals
+        - totalApproved
+        - totalPublished
+        - recentBooks
+        - contentByPlatform
+
+    PlatformCount:
+      type: object
+      properties:
+        platform:
+          type: string
+        count:
+          type: integer
+      required:
+        - platform
+        - count
+
+    UploadUrlRequest:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+        size:
+          type: integer
+      required:
+        - filename
+        - contentType
+
+    UploadUrlResponse:
+      type: object
+      properties:
+        url:
+          type: string
+        key:
+          type: string
+      required:
+        - url
+        - key

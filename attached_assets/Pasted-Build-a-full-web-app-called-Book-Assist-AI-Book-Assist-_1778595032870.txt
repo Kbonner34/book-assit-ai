@@ -1,0 +1,286 @@
+Build a full web app called Book Assist AI.
+
+Book Assist AI is an AI marketing, devotional content, manuscript analysis, and optimization platform for self-published authors.
+
+Core positioning:
+Book Assist AI — Turn your book into months of content.
+
+The purpose of the platform is to allow authors to upload their manuscript or book information and automatically generate:
+- social media content
+- promotional campaigns
+- weekly devotionals
+- quote graphics
+- email newsletters
+- launch calendars
+- optimization recommendations
+- marketing assets
+- platform-specific content
+
+The app should be designed as a modern SaaS platform for authors and should work beautifully on:
+- phones
+- tablets
+- laptops
+- desktop monitors
+
+Main user flow:
+1. User creates an account and logs in.
+2. User creates a book project.
+3. User uploads or enters:
+   - book title
+   - author name
+   - book cover image
+   - book description
+   - genre/category
+   - target audience
+   - tone/style
+   - Amazon/KDP or purchase link
+   - keywords
+   - book blurb
+   - key quotes
+   - launch date
+   - full manuscript upload
+
+Manuscript upload support:
+- PDF
+- DOCX
+- TXT
+- EPUB
+
+After upload, the app should analyze the manuscript and extract:
+- chapter summaries
+- powerful quotes
+- key themes
+- emotional moments
+- teaching points
+- devotional ideas
+- promotional angles
+- scripture references if included
+- discussion questions
+- prayer points
+
+Generated content should include:
+- Instagram captions
+- Facebook posts
+- Threads posts
+- TikTok/Reels scripts
+- YouTube Shorts scripts
+- LinkedIn posts
+- Pinterest descriptions
+- hashtags
+- quote graphic text
+- carousel post outlines
+- email newsletters
+- preorder announcements
+- available-now announcements
+- review request posts
+- holiday and seasonal campaigns
+- evergreen content
+- launch campaigns
+- 7-day, 14-day, 30-day, and 90-day content calendars
+- author branding copy
+- CTA variations
+
+Weekly devotional generator:
+Each devotional should include:
+- devotional title
+- scripture reference
+- devotional teaching
+- reflection questions
+- prayer
+- related quote from the book
+- related social media captions
+- related promotional CTA
+- email newsletter version
+
+Optimization engine:
+Include optimization tools for:
+- Amazon/KDP descriptions
+- book blurbs
+- subtitles
+- keywords
+- Amazon categories
+- sales page copy
+- back-cover copy
+- press release copy
+- author bio variations
+- visibility optimization
+- conversion optimization
+
+Book optimization scoring:
+- give the book listing a score from 1–100
+- explain weaknesses
+- explain opportunities
+- suggest actionable improvements
+
+Post optimization:
+- score each post from 1–100
+- improve hooks
+- improve captions
+- improve hashtags
+- improve calls-to-action
+- suggest best platform
+- suggest best content format
+- recommend whether the content should be:
+  - reel
+  - quote graphic
+  - carousel
+  - story
+  - short-form video
+  - text post
+
+Graphics and branding:
+- allow book cover upload
+- allow brand color selection
+- allow font selection
+- generate quote graphic layout ideas
+- generate carousel layout ideas
+- generate preview cards for posts
+- include future integration points for Canva API or a built-in design editor
+
+Content calendar:
+Users should be able to:
+- view generated content by day
+- view weekly devotionals
+- edit generated content
+- save content
+- approve content
+- duplicate content
+- organize campaigns
+- mark content as published
+- schedule content later
+
+Wix integration:
+Include placeholder integration for Wix blogs.
+
+Create placeholder functions:
+- connectWixAccount()
+- createWixBlogDraft()
+- publishWixBlogPost()
+- scheduleWixBlogPost()
+
+The purpose is for users to generate devotionals and automatically send them to Wix as draft blog posts for review before publishing.
+
+Social posting integration:
+Structure the app for future integration with:
+- Upload-Post
+- Ayrshare
+- Zernio
+- Postproxy
+- or similar unified posting APIs
+
+Create backend placeholder functions:
+- connectSocialAccount()
+- schedulePost()
+- publishPost()
+- getPostAnalytics()
+
+Analytics placeholders:
+Include placeholders for:
+- reach
+- impressions
+- likes
+- comments
+- shares
+- clicks
+- engagement rate
+- best-performing posts
+- AI recommendations based on performance
+
+Dashboard sections:
+Include:
+- book projects
+- manuscript upload area
+- manuscript analysis summary
+- content generator
+- devotional generator
+- optimization dashboard
+- saved content library
+- content calendar
+- campaign planner
+- scheduled posts
+- Wix draft area
+- analytics section
+- subscription/account settings
+
+Subscription plans:
+Free:
+- 1 book project
+- limited content generation
+- basic optimization
+
+Starter:
+- 3 book projects
+- monthly content generation
+- listing optimization
+
+Pro:
+- unlimited book projects
+- full campaign generation
+- devotional generation
+- scheduling access
+
+Agency:
+- multiple authors/books
+- client dashboard
+- advanced analytics
+
+Homepage:
+Create a professional SaaS homepage with:
+- hero section
+- feature highlights
+- manuscript-to-content workflow section
+- devotional content section
+- optimization section
+- pricing section
+- testimonials placeholder
+- FAQ section
+- call-to-action buttons
+
+Design requirements:
+Make the app clean, modern, warm, creative, and professional.
+
+Use a modern responsive UI framework and optimize the app for mobile-first usability while still providing a professional desktop dashboard experience.
+
+The mobile version should include:
+- touch-friendly navigation
+- optimized scrolling
+- responsive dashboard cards
+- mobile-friendly content calendar
+- easy devotional editing
+- optimized text generation views
+
+The desktop version should include:
+- professional SaaS dashboard layout
+- sidebar navigation
+- larger calendar views
+- multi-panel workspaces
+- expanded analytics sections
+- drag-and-drop friendly layouts where appropriate
+
+Use adaptive layouts, responsive grids, scalable typography, and reusable UI components so the platform works smoothly across all screen sizes.
+
+Security requirements:
+- manuscripts must remain private
+- users control their uploaded files
+- allow manuscript deletion
+- secure user authentication
+- secure file storage
+
+AI requirements:
+If AI API keys are unavailable, generate placeholder outputs but structure the code so OpenAI or another AI provider can be connected later.
+
+Important:
+Build the MVP first, but structure the codebase for future expansion.
+
+Prioritize:
+- authentication
+- book project creation
+- manuscript upload
+- manuscript analysis placeholders
+- content generation dashboard
+- devotional generator
+- editable content calendar
+- optimization placeholders
+- responsive design
+- Wix integration placeholders
+- social posting placeholders
